@@ -143,6 +143,7 @@ const REGISTROS_POR_PAGINA = 10;
 ========================================= */
 
 function Conversoes({
+  impressao = false,
   analise,
   onImportar,
   onVoltar
@@ -327,7 +328,7 @@ function Conversoes({
   const inicio =
     (paginaAtual - 1) * REGISTROS_POR_PAGINA;
 
-  const registrosPagina = registrosFiltrados.slice(
+  const registrosPagina = impressao ? registrosFiltrados : registrosFiltrados.slice(
     inicio,
     inicio + REGISTROS_POR_PAGINA
   );

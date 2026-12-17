@@ -1,0 +1,546 @@
+
+/* =========================================
+   ESTRUTURA DA PÁGINA
+========================================= */
+
+.main-content:has(> .anuncios) {
+  padding-top: 16px;
+}
+
+.anuncios {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.anuncios .page-heading {
+  margin-bottom: 0;
+}
+
+.anuncios .page-heading h1 {
+  font-size: 24px;
+  margin-bottom: 4px;
+}
+
+
+/* =========================================
+   IDENTIFICAÇÃO DA ANÁLISE
+========================================= */
+
+.anuncios-identificacao {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.anuncios-identificacao strong {
+  font-size: 13px;
+  color: var(--primary);
+}
+
+.anuncios-identificacao span {
+  background: #e9eff5;
+  color: var(--primary);
+  padding: 5px 9px;
+  border-radius: 5px;
+  font-size: 12px;
+}
+
+
+/* =========================================
+   INDICADORES
+========================================= */
+
+.anuncios-indicadores {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.anuncios-indicadores .card-indicador {
+  padding: 11px 15px;
+  gap: 4px;
+}
+
+.anuncios-indicadores .indicador-icone {
+  width: 30px;
+  height: 30px;
+}
+
+.anuncios-indicadores .indicador-valor {
+  font-size: 25px;
+}
+
+
+/* =========================================
+   SEÇÕES
+========================================= */
+
+.anuncios-section {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  min-width: 0;
+}
+
+.anuncios-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.anuncios-section-header h2 {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--primary);
+  margin-bottom: 5px;
+}
+
+.anuncios-section-header p {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+
+/* =========================================
+   GRÁFICOS
+========================================= */
+
+.anuncios-graficos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: stretch;
+}
+
+
+/* =========================================
+   RANKING DE ANÚNCIOS
+========================================= */
+
+.anuncios-ranking {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.anuncio-barra-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.anuncio-barra-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: #475569;
+}
+
+.anuncio-barra-info > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.anuncio-barra-info > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.anuncio-barra-info strong {
+  color: var(--primary);
+  font-size: 13px;
+}
+
+.anuncio-barra-info small {
+  min-width: 55px;
+  text-align: right;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.anuncio-barra-fundo {
+  height: 10px;
+  border-radius: 5px;
+  background: #edf0f5;
+  overflow: hidden;
+}
+
+.anuncio-barra-valor {
+  height: 100%;
+  border-radius: 5px;
+  background: #365f8e;
+  transition: width 0.3s ease;
+}
+
+
+/* =========================================
+   GRÁFICO DE ROSCA
+========================================= */
+
+.anuncios-rosca {
+  position: relative;
+  width: 100%;
+  height: 205px;
+  min-width: 0;
+}
+
+.anuncios-rosca-total {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+
+  pointer-events: none;
+}
+
+.anuncios-rosca-total strong {
+  font-size: 28px;
+  color: var(--primary);
+}
+
+.anuncios-rosca-total span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+
+/* =========================================
+   LEGENDA
+========================================= */
+
+.anuncios-legenda {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.anuncios-legenda-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.anuncios-legenda-cor {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+.anuncios-legenda-nome {
+  flex: 1;
+  min-width: 0;
+  color: #475569;
+}
+
+.anuncios-legenda-item strong {
+  color: var(--primary);
+}
+
+.anuncios-legenda-item small {
+  min-width: 55px;
+  text-align: right;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+
+/* =========================================
+   FILTROS
+========================================= */
+
+.anuncios > .anuncios-section {
+  padding: 10px 14px;
+}
+
+.anuncios > .anuncios-section .anuncios-section-header {
+  margin-bottom: 8px;
+}
+
+.anuncios-filtros .anuncios-secondary-button {
+  min-height: 32px;
+  padding: 5px 10px;
+}
+
+.anuncios-filtros {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 9px;
+}
+
+.anuncios-busca {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 200px;
+  min-height: 32px;
+  padding: 0 11px;
+  border: 1px solid #d5dce5;
+  border-radius: 7px;
+  color: #94a3b8;
+}
+
+.anuncios-busca input {
+  width: 100%;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.anuncios-busca:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(23, 52, 84, 0.08);
+}
+
+.anuncios-filtros select {
+  min-height: 32px;
+  padding: 5px 9px;
+  border: 1px solid #d5dce5;
+  border-radius: 7px;
+  background: white;
+  color: var(--text);
+  font-size: 13px;
+  max-width: 100%;
+}
+
+
+/* =========================================
+   TABELAS
+========================================= */
+
+.anuncios-tabela-container {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.anuncios-tabela thead {
+  background: #f4f6f9;
+  color: var(--primary);
+}
+
+.anuncios-tabela {
+  width: 100%;
+  min-width: 550px;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.anuncios-tabela td {
+  padding: 7px 10px;
+  border-top: 1px solid var(--border);
+  color: #475569;
+  text-align: center;
+}
+
+.anuncios-tabela th:first-child,
+.anuncios-tabela td:first-child {
+  text-align: left;
+  white-space: nowrap;
+}
+
+.anuncios-tabela td:first-child {
+  color: var(--primary);
+  font-weight: 500;
+}
+
+.anuncios-tabela tbody tr:hover {
+  background: #f8fafc;
+}
+
+.anuncios-tabela .anuncios-coluna-contatos {
+  background: #f4f7fb;
+  color: var(--primary);
+  font-weight: 700;
+}
+
+
+/* =========================================
+   PLATAFORMAS
+========================================= */
+
+.anuncios-plataforma {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+
+/* =========================================
+   LINK DO CRIATIVO
+========================================= */
+
+.anuncios-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  text-decoration: none;
+  color: #365f8e;
+  font-weight: 500;
+  font-size: 12px;
+}
+
+.anuncios-link:hover {
+  text-decoration: underline;
+}
+
+
+/* =========================================
+   BOTÕES
+========================================= */
+
+.anuncios-secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 14px;
+  min-height: 37px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  color: var(--primary);
+  font-size: 13px;
+}
+
+.anuncios-secondary-button:hover {
+  background: #e9eff5;
+}
+
+
+/* =========================================
+   PAGINAÇÃO
+========================================= */
+
+.anuncios-paginacao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 9px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.anuncios-paginacao-botoes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.anuncios-paginacao button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--primary);
+}
+
+.anuncios-paginacao button:hover:not(:disabled) {
+  background: #e9eff5;
+}
+
+.anuncios-paginacao button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+
+/* =========================================
+   OBSERVAÇÕES
+========================================= */
+
+.anuncios-observacoes {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.anuncios-sem-dados {
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  padding: 25px;
+}
+
+
+/* =========================================
+   RESPONSIVIDADE
+========================================= */
+
+@media (max-width: 1000px) {
+
+  .anuncios-indicadores {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .anuncios-graficos {
+    grid-template-columns: 1fr;
+  }
+
+}
+
+@media (max-width: 600px) {
+
+  .anuncios-indicadores {
+    grid-template-columns: 1fr;
+  }
+
+  .anuncios-filtros {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .anuncios-busca {
+    min-width: 0;
+  }
+
+  .anuncios-section {
+    padding: 14px;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .anuncio-barra-valor {
+    transition: none;
+  }
+
+}

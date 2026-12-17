@@ -29,6 +29,7 @@ const CORES = [
 ];
 
 function GraficosDashboard({
+  impressao = false,
   contatosPorDia = [],
   motivos = []
 }) {
@@ -99,6 +100,7 @@ function GraficosDashboard({
                 <Tooltip />
 
                 <Line
+                  isAnimationActive={impressao ? false : undefined}
                   type="monotone"
                   dataKey="quantidade"
                   name="Contatos"
@@ -157,6 +159,7 @@ function GraficosDashboard({
                 <PieChart>
 
                   <Pie
+                  isAnimationActive={impressao ? false : undefined}
                     data={dadosMotivos}
                     dataKey="quantidade"
                     nameKey="motivo"

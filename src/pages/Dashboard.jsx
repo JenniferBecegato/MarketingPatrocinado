@@ -137,6 +137,7 @@ const calendario = {
 ========================================= */
 
 function Dashboard({
+  impressao = false,
   onImportar,
   analise = null,
   onAplicarFiltros
@@ -636,6 +637,7 @@ function Dashboard({
       ===================================== */}
 
       <GraficosDashboard
+        impressao={impressao}
         contatosPorDia={analise?.contatosPorDia || []}
         motivos={analise?.motivos || []}
       />

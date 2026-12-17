@@ -1,0 +1,37 @@
+.pdf-menus {
+  position: fixed;
+  top: 0;
+  left: -10000px;
+  width: 850px;
+  background: white;
+  pointer-events: none;
+}
+.pdf-menus :is(.page-heading, .dashboard-filtros, .conversoes-filtros, .atendentes-filtros,
+  .anuncios-filtros, .conversoes-paginacao, .anuncios-paginacao,
+  .atendentes-tabela-rodape, [class$="-tabela-container"], button, select) {
+  display: none;
+}
+.pdf-menus [class$="-indicadores"] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.pdf-menus :is(.dashboard-graficos, .anuncios-graficos) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.pdf-menus * {
+  animation: none !important;
+  transition: none !important;
+}
+
+.pdf-menus .atendentes-indicadores {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.pdf-menus :is(.anuncios-section, .atendentes-section, .conversoes-section) {
+  padding: 10px 14px;
+}
+.pdf-menus [class$="-section-header"] {
+  margin-bottom: 4px;
+}
+.pdf-menus :is(.anuncios-observacoes, .atendentes-observacoes) {
+  gap: 2px;
+  line-height: 1.35;
+}

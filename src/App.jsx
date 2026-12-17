@@ -7,6 +7,8 @@ import Dashboard from './pages/Dashboard';
 import NovaAnalise from './pages/NovaAnalise';
 import Conversoes from './pages/Conversoes';
 import Atendentes from './pages/Atendentes';
+import Anuncios from './pages/Anuncios';
+import Relatorios from './pages/Relatorios';
 
 import {
   processarAnalise,
@@ -29,6 +31,11 @@ const titulos = {
 
 function App() {
 
+
+  /* =========================================
+     ESTADOS GLOBAIS
+  ========================================= */
+
   const [paginaAtiva, setPaginaAtiva] =
     useState('dashboard');
 
@@ -50,24 +57,33 @@ function App() {
     );
 
     const tagAnuncio = tags.find(tag =>
+
       tag
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
         .trim()
         .toLowerCase() === 'anuncio'
+
     );
 
     setDadosImportados(dados);
 
     setFiltros({
+
       dataInicial: dados.dataInicial,
+
       dataFinal: dados.dataFinal,
+
       tag: tagAnuncio || '',
+
       atendente: '',
+
       status: ''
+
     });
 
     setPaginaAtiva('dashboard');
+
   }
 
 
@@ -82,8 +98,11 @@ function App() {
     }
 
     return processarAnalise(
+
       dadosImportados,
+
       filtros
+
     );
 
   }, [dadosImportados, filtros]);
@@ -97,18 +116,25 @@ function App() {
 
     switch (paginaAtiva) {
 
+
       /* DASHBOARD */
 
       case 'dashboard':
 
         return (
+
           <Dashboard
+
             onImportar={() =>
               setPaginaAtiva('importacao')
             }
+
             analise={analise}
+
             onAplicarFiltros={setFiltros}
+
           />
+
         );
 
 
@@ -117,9 +143,13 @@ function App() {
       case 'importacao':
 
         return (
+
           <NovaAnalise
+
             onAnaliseConcluida={receberAnalise}
+
           />
+
         );
 
 
@@ -128,15 +158,21 @@ function App() {
       case 'conversoes':
 
         return (
+
           <Conversoes
+
             analise={analise}
+
             onImportar={() =>
               setPaginaAtiva('importacao')
             }
+
             onVoltar={() =>
               setPaginaAtiva('dashboard')
             }
+
           />
+
         );
 
 
@@ -145,16 +181,71 @@ function App() {
       case 'atendentes':
 
         return (
+
           <Atendentes
+
             dadosImportados={dadosImportados}
+
             filtros={filtros}
+
             onImportar={() =>
               setPaginaAtiva('importacao')
             }
+
             onVoltar={() =>
               setPaginaAtiva('dashboard')
             }
+
           />
+
+        );
+
+
+      /* ANÚNCIOS */
+
+      case 'anuncios':
+
+        return (
+
+          <Anuncios
+
+            dadosImportados={dadosImportados}
+
+            onImportar={() =>
+              setPaginaAtiva('importacao')
+            }
+
+            onVoltar={() =>
+              setPaginaAtiva('dashboard')
+            }
+
+          />
+
+        );
+
+
+      /* RELATÓRIOS */
+
+      case 'relatorios':
+
+        return (
+
+          <Relatorios
+
+            analise={analise}
+
+            dadosImportados={dadosImportados}
+
+            onImportar={() =>
+              setPaginaAtiva('importacao')
+            }
+
+            onVoltar={() =>
+              setPaginaAtiva('dashboard')
+            }
+
+          />
+
         );
 
 
@@ -163,19 +254,24 @@ function App() {
       default:
 
         return (
+
           <div className="empty-state">
 
             <h2>{titulos[paginaAtiva]}</h2>
 
             <p>
+
               Esta funcionalidade será implementada
               em breve.
+
             </p>
 
           </div>
+
         );
 
     }
+
   }
 
 
@@ -184,11 +280,15 @@ function App() {
   ========================================= */
 
   return (
+
     <div className="app-layout">
 
       <Sidebar
+
         paginaAtiva={paginaAtiva}
+
         setPaginaAtiva={setPaginaAtiva}
+
       />
 
       <main className="main-content">
@@ -198,7 +298,9 @@ function App() {
       </main>
 
     </div>
+
   );
+
 }
 
 export default App;
