@@ -1,0 +1,138 @@
+
+/* =========================================
+   IDENTIFICAÇÃO DA ANÁLISE
+========================================= */
+
+.identificacao-analise {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.identificacao-analise strong {
+  font-size: 13px;
+  color: var(--primary);
+}
+
+.identificacao-analise span {
+  font-size: 12px;
+  background: #e9eff5;
+  color: var(--primary);
+  padding: 4px 8px;
+  border-radius: 5px;
+}
+
+
+/* =========================================
+   CALENDÁRIO DOS FILTROS
+========================================= */
+
+.dashboard-filtros .react-datepicker-wrapper,
+.dashboard-filtros .react-datepicker__input-container {
+  width: 100%;
+}
+
+.dashboard-filtros
+.filtro-group
+.react-datepicker__input-container input {
+  width: 100%;
+  padding: 7px 10px 7px 36px;
+}
+
+.dashboard-filtros .react-datepicker__calendar-icon {
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 0 10px;
+  color: var(--primary);
+  cursor: pointer;
+}
+
+.dashboard-filtros .react-datepicker-popper {
+  z-index: 105;
+}
+
+
+/* =========================================
+   RODAPÉ DOS FILTROS
+========================================= */
+
+.filtros-rodape {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.filtros-rodape p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+  flex: 1;
+  min-width: 180px;
+}
+
+
+/* =========================================
+   BOTÃO LIMPAR FILTROS
+========================================= */
+
+.limpar-filtros {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: white;
+  color: var(--primary);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.limpar-filtros:hover {
+  background: #f1f5f9;
+}
+
+
+/* =========================================
+   MENSAGEM DE ERRO
+========================================= */
+
+.filtro-erro {
+  background: #fef2f2;
+  color: #b91c1c;
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+
+/* =========================================
+   OBSERVAÇÕES DO DASHBOARD
+========================================= */
+
+.observacoes-dashboard {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 18px;
+}
+
+.observacoes-dashboard h3 {
+  color: var(--primary);
+  font-size: 14px;
+  margin-bottom: 7px;
+}
+
+.observacoes-dashboard p {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+  margin-bottom: 4px;
+}
