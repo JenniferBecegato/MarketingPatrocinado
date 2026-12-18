@@ -61,6 +61,7 @@ async function carregarLogo() {
 
 
 const menus = { resumo: Dashboard, conversoes: Conversoes, atendentes: Atendentes, anuncios: Anuncios };
+const nomesMenus = { resumo: 'Dashboard', conversoes: 'Conversões', atendentes: 'Atendentes', anuncios: 'Anúncios' };
 const quadro = () => new Promise(resolve => requestAnimationFrame(resolve));
 
 export async function gerarPDF(relatorio, { analise, dadosImportados, secoes }, arquivo) {
@@ -73,30 +74,40 @@ export async function gerarPDF(relatorio, { analise, dadosImportados, secoes }, 
   const largura = 190;
   const limite = 282;
   let y;
+  let inicioConteudo;
   let titulo;
-  let identificacao;
+  const topo = 23;
 
   function cabecalho() {
-    doc.setFillColor('#193454').rect(10, 9, largura, 17, 'F');
     if (logo) {
-      doc.setFillColor('#ffffff').roundedRect(12, 11, 35, 13, 1, 1, 'F');
-      doc.addImage(logo.dados, 'PNG', 14, 12, 31, 31 * logo.altura / logo.largura, 'logo');
+      const altura = 31 * logo.altura / logo.largura;
+      doc.addImage(logo.dados, 'PNG', 10, 14 - altura / 2, 31, altura, 'logo');
     }
-    doc.setTextColor('#ffffff').setFont('helvetica', 'bold').setFontSize(12);
-    doc.text(titulo, 51, 16);
-    doc.setFont('helvetica', 'normal').setFontSize(10);
-    const linhas = doc.splitTextToSize(relatorio.nome, 146);
-    doc.text(linhas[0], 51, 22);
-    y = 31;
-    doc.setTextColor('#193454').setFontSize(9);
-    if (linhas.length > 1) {
-      doc.text(linhas.slice(1), 10, y);
-      y += (linhas.length - 1) * 4;
+    doc.setTextColor('#193454').setFont('helvetica', 'bold').setFontSize(14);
+    doc.text(titulo, logo ? 46 : 10, 14, { baseline: 'middle' });
+    y = topo;
+    inicioConteudo = topo;
+  }
+
+  function imprimirFiltros(id) {
+    if (id === 'resumo' && analise.nome) {
+      doc.setFont('helvetica', 'bold').setFontSize(10);
+      const nome = doc.splitTextToSize(analise.nome, largura);
+      doc.text(nome, 10, y);
+      y += nome.length * 4.5 + 1;
     }
+    let identificacao = relatorio.identificacao.slice(2, 7);
+    if (id === 'atendentes') {
+      identificacao = [...identificacao.slice(0, 2), ['Tag', 'ANÚNCIO']];
+    } else if (id === 'anuncios') {
+      identificacao = [['Período', 'Importação completa, sem filtros do dashboard']];
+    }
+    doc.setFont('helvetica', 'normal').setFontSize(9);
     const filtros = identificacao.map(([campo, valor]) => campo + ': ' + valor);
     const texto = doc.splitTextToSize(filtros.join('   |   '), largura);
     doc.text(texto, 10, y);
     y += texto.length * 4 + 1;
+    inicioConteudo = y;
   }
 
   function novaPagina() {
@@ -126,7 +137,7 @@ export async function gerarPDF(relatorio, { analise, dadosImportados, secoes }, 
     y = doc.lastAutoTable.finalY + 4;
   }
 
-  let topo;
+
   try {
     for (const secao of SECOES_RELATORIO.filter(item => secoes.includes(item.id))) {
       const Menu = menus[secao.id];
@@ -137,16 +148,9 @@ export async function gerarPDF(relatorio, { analise, dadosImportados, secoes }, 
       await quadro();
       await quadro();
       if (titulo) doc.addPage();
-      titulo = secao.titulo;
-      identificacao = relatorio.identificacao.slice(2, 7);
-      if (secao.id === 'atendentes') {
-        identificacao = [...identificacao.slice(0, 2), ['Tag', 'ANÚNCIO']];
-      } else if (secao.id === 'anuncios') {
-        identificacao = [['Período', 'Importação completa, sem filtros do dashboard']];
-      }
+      titulo = nomesMenus[secao.id];
       cabecalho();
-      topo = y;
-
+      if (doc.getNumberOfPages() === 1) imprimirFiltros(secao.id);
       const blocos = [...area.firstElementChild.children];
       if (secao.id === 'conversoes') {
         const nota = blocos.findIndex(b => b.matches('.conversoes-observacao'));
@@ -158,7 +162,7 @@ export async function gerarPDF(relatorio, { analise, dadosImportados, secoes }, 
         const grade = bloco.querySelector('table');
         const escala = largura / bloco.offsetWidth;
         const reserva = grade ? 22 : 0;
-        if (y + bloco.offsetHeight * escala + reserva > limite && y > topo) novaPagina();
+        if (y + bloco.offsetHeight * escala + reserva > limite && y > inicioConteudo) novaPagina();
 
         // Divide rankings extensos somente entre linhas completas.
         const inicio = bloco.getBoundingClientRect().top;

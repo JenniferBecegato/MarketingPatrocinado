@@ -189,7 +189,7 @@ function Relatorios({
 
       setSucesso(
 
-        `Relatório ${formato.toUpperCase()} gerado. Confira os downloads do navegador.`
+        'Relatório gerado. Confira os downloads do navegador.'
 
       );
 
@@ -740,30 +740,18 @@ function Relatorios({
 
       )}
 
-      {sucesso && (
-
-        <div
-
-          className="relatorios-mensagem mensagem-sucesso"
-
-          role="status"
-
-        >
-
-          <CheckCircle2 size={19} />
-
-          <span>{sucesso}</span>
-
-        </div>
-
-      )}
-
-
       {/* =====================================
           BOTÕES DE AÇÃO
       ===================================== */}
 
       <div className="relatorios-actions">
+
+        {sucesso && (
+          <div className="relatorios-mensagem mensagem-sucesso" role="status">
+            <CheckCircle2 size={19} />
+            <span>{sucesso}</span>
+          </div>
+        )}
 
         <button
 
@@ -800,10 +788,6 @@ function Relatorios({
               <Download size={18} />
 
               Exportar
-              {' '}
-              {formato === 'pdf'
-                ? 'PDF'
-                : 'Excel'}
 
             </>
 

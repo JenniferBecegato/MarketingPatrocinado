@@ -4,7 +4,7 @@
 ========================================= */
 
 .main-content:has(> .relatorios) {
-  padding-top: 16px;
+  padding-block: 16px;
 }
 
 .relatorios {
@@ -134,10 +134,14 @@
    CONFIGURAÇÕES
 ========================================= */
 
-.relatorios-config-grid {
+.relatorios-config-grid,
+.relatorios-actions {
   display: grid;
   grid-template-columns: 1.2fr 1fr;
   gap: 16px;
+}
+
+.relatorios-config-grid {
   align-items: start;
 }
 
@@ -281,11 +285,12 @@
 ========================================= */
 
 .relatorios-actions {
-  display: flex;
   align-items: center;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 8px;
+}
+
+.relatorios-actions .primary-button {
+  grid-column: 2;
+  justify-self: end;
 }
 
 .relatorios-secondary-button {
@@ -345,6 +350,8 @@
 }
 
 .relatorios-mensagem.mensagem-sucesso {
+  padding: 5px 10px;
+  gap: 7px;
   background: #edf8f2;
   border: 1px solid #b4dfc9;
   color: #21835e;
@@ -385,6 +392,16 @@
 }
 
 @media (max-width: 850px) {
+
+  .relatorios-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .relatorios-actions .mensagem-sucesso {
+    flex-grow: 1;
+  }
 
   .relatorios-config-grid {
     grid-template-columns: 1fr;

@@ -4,6 +4,38 @@
 ========================================= */
 
 .main-content:has(> .conversoes) {
+  .conversoes {
+    gap: 13px;
+  }
+
+  .conversoes-indicadores,
+  .conversoes-barras {
+    gap: 12px;
+  }
+
+  .card-indicador {
+    padding: 12px 16px;
+    gap: 5px;
+  }
+
+  .conversoes-section {
+    padding: 15px 16px;
+  }
+
+  .conversoes-section-header,
+  .conversoes-filtros {
+    margin-bottom: 14px;
+  }
+
+  .conversoes-busca,
+  .conversoes-filtros select {
+    min-height: 35px;
+  }
+
+  .conversoes-tabela :is(th, td) {
+    padding: 10px 12px;
+  }
+
   padding-top: 16px;
 }
 

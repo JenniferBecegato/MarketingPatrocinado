@@ -7,7 +7,8 @@
   pointer-events: none;
 }
 .pdf-menus :is(.page-heading, .dashboard-filtros, .conversoes-filtros, .atendentes-filtros,
-  .anuncios-filtros, .conversoes-paginacao, .anuncios-paginacao,
+  .anuncios-filtros, [class$="-identificacao"] > span,
+  .conversoes-paginacao, .anuncios-paginacao,
   .atendentes-tabela-rodape, [class$="-tabela-container"], button, select) {
   display: none;
 }

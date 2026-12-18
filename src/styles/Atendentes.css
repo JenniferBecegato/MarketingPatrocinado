@@ -5,6 +5,40 @@
 
 .main-content:has(> .atendentes) {
   padding-top: 16px;
+
+  .atendentes {
+    gap: 13px;
+  }
+
+  .card-indicador {
+    padding: 12px 16px;
+    gap: 5px;
+  }
+
+  .atendentes-section {
+    padding: 15px 16px;
+  }
+
+  .atendentes-section-header {
+    margin-bottom: 14px;
+  }
+
+  .atendentes-grafico {
+    gap: 11px;
+  }
+
+  .atendente-barra-fundo {
+    height: 21px;
+  }
+
+  .atendentes-busca,
+  .atendentes-filtros select {
+    min-height: 34px;
+  }
+
+  .atendentes-tabela :is(th, td) {
+    padding-block: 10px;
+  }
 }
 
 .atendentes {

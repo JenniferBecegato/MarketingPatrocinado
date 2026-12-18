@@ -73,20 +73,23 @@
   flex-shrink: 0;
 }
 
-.logo-campos {
+.logo-campos,
+.logo-analytics {
   display: block;
   width: 128px;
   height: auto;
+}
+
+.logo-campos {
   object-fit: contain;
   filter: url(#logo-branco-dourado);
 }
 
 .logo-analytics {
-  color: var(--gold);
+  fill: var(--gold);
   font-family: 'Segoe UI', sans-serif;
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 2px;
   line-height: 1.2;
 }
 
@@ -324,7 +327,8 @@
     display: none;
   }
 
-  .logo-campos {
+  .logo-campos,
+  .logo-analytics {
     width: 112px;
   }
 

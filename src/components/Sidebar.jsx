@@ -40,14 +40,14 @@ const menuItems = [
     icon: Megaphone
   },
   {
-    id: 'historico',
-    label: 'Histórico',
-    icon: History
-  },
-  {
     id: 'relatorios',
     label: 'Relatórios',
     icon: FileText
+  },
+  {
+    id: 'historico',
+    label: 'Histórico',
+    icon: History
   }
 ];
 
@@ -118,9 +118,9 @@ function Sidebar({ paginaAtiva, setPaginaAtiva }) {
             className="logo-campos"
           />
 
-          <span className="logo-analytics">
-            ANALYTICS
-          </span>
+          <svg className="logo-analytics" viewBox="0 0 128 14" role="img" aria-label="Analytics Marketing">
+            <text y="11" textLength="128">ANALYTICS MARKETING</text>
+          </svg>
 
         </div>
 
