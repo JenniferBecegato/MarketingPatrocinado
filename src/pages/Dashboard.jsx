@@ -3,9 +3,9 @@ import { useState } from 'react';
 
 import {
   FileUp,
+  Clock3,
   MousePointerClick,
   MessagesSquare,
-  Users,
   CheckCircle2,
   ShoppingBag,
   TrendingUp,
@@ -41,21 +41,14 @@ const indicadores = [
     id: 'clicks',
     titulo: 'Click to WhatsApp',
     icone: MousePointerClick,
-    descricao: 'Marketing geral no período selecionado',
+    descricao: 'Total de contatos que chegaram ao WhatsApp pelos anúncios no período',
     cor: 'azul'
   },
   {
-    id: 'atendimentos',
-    titulo: 'Atendimentos com tag',
+    id: 'contatosAnuncio',
+    titulo: 'Contatos por anúncio',
     icone: MessagesSquare,
-    descricao: 'Atendimentos correspondentes aos filtros',
-    cor: 'azul'
-  },
-  {
-    id: 'clientes',
-    titulo: 'Clientes únicos',
-    icone: Users,
-    descricao: 'Números de telefone distintos',
+    descricao: 'Total de contatos atribuídos aos anúncios do relatório completo',
     cor: 'azul'
   },
   {
@@ -94,10 +87,26 @@ const indicadores = [
     cor: 'vermelho'
   },
   {
+    id: 'emAtendimento',
+    titulo: 'Em atendimento',
+    icone: MessagesSquare,
+    descricao: 'Clientes que estão sendo atendidos',
+    descricaoAnuncio: 'Clientes que vieram de anúncios e estão sendo atendidos',
+    cor: 'azul'
+  },
+  {
+    id: 'esperandoAtendimento',
+    titulo: 'Esperando atendimento',
+    icone: Clock3,
+    descricao: 'Clientes que aguardam atendimento',
+    descricaoAnuncio: 'Clientes que vieram de anúncios e aguardam atendimento',
+    cor: 'dourado'
+  },
+  {
     id: 'abertos',
-    titulo: 'Sem encerramento',
+    titulo: 'Possíveis transferências',
     icone: MessageCircle,
-    descricao: 'Atendimentos ainda não finalizados',
+    descricao: 'Uma atendente iniciou o atendimento e o transferiu para outra, que deu continuidade à conversa.',
     cor: 'cinza'
   }
 ];
@@ -144,6 +153,7 @@ function Dashboard({
 }) {
 
   const possuiDados = Boolean(analise);
+  const tagAnuncio = /^an[uú]ncio$/i.test(analise?.filtros?.tag);
 
   const filtrosHabilitados =
     possuiDados &&
@@ -328,7 +338,7 @@ function Dashboard({
               </span>
 
               <span>
-                Tag: {analise.filtros.tag || 'Todas'}
+                WhatsApp · Tag: {analise.filtros.tag || 'Todas'}
               </span>
 
             </div>
@@ -431,38 +441,20 @@ function Dashboard({
             </div>
 
 
-            {/* TAG */}
-
             <div className="filtro-group">
-
-              <label htmlFor="filtroTag">
-                Tag
-              </label>
-
+              <label htmlFor="filtroTag">Tag</label>
               <select
                 id="filtroTag"
                 value={filtros.tag}
-                onChange={e =>
-                  atualizarFiltro('tag', e.target.value)
-                }
+                disabled={!filtrosHabilitados}
+                onChange={e => atualizarFiltro('tag', e.target.value)}
               >
-
-                <option value="">
-                  Todas as tags
-                </option>
-
+                <option value="">Todas as tags</option>
                 {(analise?.tags || []).map(tag => (
-
-                  <option key={tag} value={tag}>
-                    {tag}
-                  </option>
-
+                  <option key={tag} value={tag}>{tag}</option>
                 ))}
-
               </select>
-
             </div>
-
 
             {/* ATENDENTE */}
 
@@ -584,8 +576,7 @@ function Dashboard({
           <div className="filtros-rodape">
 
             <p>
-              Click to WhatsApp considera apenas o período,
-              sem filtro por tag, atendente ou status.
+              Click to WhatsApp segue o período selecionado. Contatos por anúncio usa o arquivo completo. A tag filtra os atendimentos de WhatsApp e seus resultados.
             </p>
 
             <button
@@ -614,17 +605,13 @@ function Dashboard({
 
           <CardIndicador
             key={indicador.id}
-            titulo={
-              indicador.id === 'atendimentos' &&
-              possuiDados &&
-              !analise.filtros.tag
-                ? 'Atendimentos'
-                : indicador.titulo
-            }
+            titulo={indicador.titulo}
             valor={formatarIndicador(indicador.id)}
             icone={indicador.icone}
             cor={indicador.cor}
-            descricao={indicador.descricao}
+            descricao={tagAnuncio && indicador.descricaoAnuncio
+              ? indicador.descricaoAnuncio
+              : indicador.descricao}
           />
 
         ))}
@@ -654,30 +641,17 @@ function Dashboard({
           <h3>Critérios da análise</h3>
 
           <p>
-            Período pela data inicial do atendimento.
+            Atendimentos de WhatsApp pela data de solicitação, conforme os filtros selecionados.
             Conversão: atendimentos finalizados como compra
             divididos pelos atendimentos filtrados.
             A classificação não confirma o pagamento.
           </p>
 
-          {!analise.tags.some(tag =>
-            tag.normalize('NFD')
-              .replace(/[\u0300-\u036f]/g, '')
-              .toLowerCase() === 'anuncio'
-          ) && (
-
-            <p>
-              A tag ANÚNCIO não foi encontrada no arquivo.
-              A análise inicial considera todas as tags.
-            </p>
-
-          )}
-
           {analise.registrosSemData > 0 && (
 
             <p>
               {analise.registrosSemData} registros com
-              data inicial ausente ou inválida não
+              data de solicitação ausente ou inválida não
               participam dos cálculos por período.
             </p>
 
@@ -705,7 +679,7 @@ function Dashboard({
           {analise.marketingDiasSemRegistro === null && (
 
             <p>
-              Relatório de marketing por dia não importado.
+              Relatório diário não importado.
             </p>
 
           )}

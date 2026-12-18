@@ -1,5 +1,5 @@
 
-import { processarAnalise } from './analiseService';
+import { processarAnalise, normalizarTelefone } from './analiseService.js';
 
 
 /* =========================================
@@ -14,10 +14,7 @@ function normalizar(valor) {
     .toLowerCase();
 }
 
-function normalizarTelefone(valor) {
-  return String(valor ?? '')
-    .replace(/\D/g, '');
-}
+
 
 
 /* =========================================
@@ -34,7 +31,6 @@ export function gerarDesempenhoAtendentes(
   }
 
 
-  /* CONSIDERAR SOMENTE A TAG ANÚNCIO */
 
   const analise = processarAnalise(
     dadosImportados,
@@ -47,7 +43,7 @@ export function gerarDesempenhoAtendentes(
         filtros.dataFinal ||
         dadosImportados.dataFinal,
 
-      tag: 'ANÚNCIO',
+      tag: filtros.tag || '',
       atendente: '',
       status: ''
     }
@@ -214,9 +210,6 @@ export function gerarDesempenhoAtendentes(
 
     dataFinal: analise.dataFinal,
 
-    tagEncontrada: analise.tags.some(
-      tag => normalizar(tag) === 'anuncio'
-    ),
 
     totalAtendentes: atendentes.filter(
       item => item.identificado

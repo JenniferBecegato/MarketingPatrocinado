@@ -167,6 +167,11 @@ export function montarRelatorio({
         ],
 
         [
+          'Contatos por anúncio',
+          indicadores.contatosAnuncio
+        ],
+
+        [
           'Atendimentos',
           indicadores.atendimentos
         ],
@@ -206,6 +211,16 @@ export function montarRelatorio({
         ],
 
         [
+          'Em atendimento',
+          indicadores.emAtendimento
+        ],
+
+        [
+          'Esperando atendimento',
+          indicadores.esperandoAtendimento
+        ],
+
+        [
           'Sem encerramento',
           indicadores.abertos
         ]
@@ -215,7 +230,7 @@ export function montarRelatorio({
     });
 
     avisos.push(
-      'Click to WhatsApp considera apenas o período selecionado, independentemente da tag, atendente ou status.'
+      'Click to WhatsApp soma os totais diários do período. Contatos por anúncio soma o arquivo completo. A tag filtra somente os atendimentos de WhatsApp, pela data de solicitação.'
     );
 
   }
@@ -351,7 +366,7 @@ export function montarRelatorio({
         aba: 'Atendentes',
 
         titulo:
-          'Desempenho por atendente - Tag ANÚNCIO',
+          'Desempenho por atendente - WhatsApp',
 
         colunas: [
 
@@ -401,18 +416,12 @@ export function montarRelatorio({
 
       });
 
-      if (!desempenho.tagEncontrada) {
 
-        avisos.push(
-          'A tag ANÚNCIO não foi encontrada no relatório de atendimentos.'
-        );
-
-      }
 
     }
 
     avisos.push(
-      'A análise por atendente considera exclusivamente a tag ANÚNCIO, todos os atendentes e status, respeitando o período selecionado.'
+      'A análise por atendente segue o período e a tag selecionados. Os relatórios de marketing não identificam os clientes.'
     );
 
     avisos.push(
@@ -610,7 +619,7 @@ export function montarRelatorio({
     });
 
     avisos.push(
-      'Os contatos diários não são filtrados por tag, atendente ou status.'
+      'Os contatos diários não são filtrados por atendente ou status.'
     );
 
   }
@@ -632,7 +641,7 @@ export function montarRelatorio({
 
         'Protocolo',
 
-        'Data inicial',
+        'Data de solicitação',
 
         'Atendente',
 
@@ -648,7 +657,7 @@ export function montarRelatorio({
           String(item.Protocolo ?? ''),
 
           formatarData(
-            item['Data Inicial']
+            item['Data de Solicitação']
           ),
 
           item.Atendente || 'Não informado',
@@ -702,7 +711,7 @@ export function montarRelatorio({
     ) {
 
       avisos.push(
-        'Relatório de marketing por dia não importado.'
+        'Relatório diário não importado.'
       );
 
     } else if (

@@ -69,20 +69,20 @@ const relatorios = [
   {
     id: 'atendimentos',
     titulo: 'Relatório de atendimentos',
-    descricao: 'Tags, protocolos, status e motivos de encerramento.',
+    descricao: 'Solicitações, protocolos, status e motivos de encerramento.',
+    obrigatorio: true
+  },
+  {
+    id: 'marketingAnuncio',
+    titulo: 'Contatos por anúncio',
+    descricao: 'WidgetExport com Anúncio, Criativo e Contatos.',
     obrigatorio: true
   },
   {
     id: 'marketingDia',
-    titulo: 'Marketing por dia',
-    descricao: 'Quantidade de contatos recebidos por dia.',
-    obrigatorio: false
-  },
-  {
-    id: 'marketingAnuncio',
-    titulo: 'Marketing por anúncio',
-    descricao: 'Identificação dos anúncios, links e quantidade de contatos.',
-    obrigatorio: false
+    titulo: 'Click to WhatsApp por dia',
+    descricao: 'WidgetExport com Data e Total no dia.',
+    obrigatorio: true
   }
 ];
 

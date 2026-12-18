@@ -10,23 +10,20 @@ const MODELOS = {
     nome: 'Relatório de atendimentos',
     colunas: [
       'Status',
-      'Data Inicial',
+      'Data de Solicitação',
       'Data Final',
       'Atendente',
       'Protocolo',
       'Motivo',
       'Número',
-      'Tags',
-      'Nome do Canal'
+      'Nome do Canal',
+      'Tipo do Canal'
     ]
   },
 
   marketingDia: {
-    nome: 'Marketing por dia',
-    colunas: [
-      'Data',
-      'Total no dia'
-    ]
+    nome: 'Click to WhatsApp por dia',
+    colunas: ['Data', 'Total no dia']
   },
 
   marketingAnuncio: {
@@ -62,7 +59,7 @@ function normalizarTexto(valor) {
 
 export async function lerArquivoExcel(arquivo, tipo) {
 
-  const modelo = MODELOS[tipo];
+  let modelo = MODELOS[tipo];
 
   if (!modelo) {
     throw new Error('Tipo de relatório inválido.');
@@ -102,6 +99,14 @@ export async function lerArquivoExcel(arquivo, tipo) {
 
   const planilha = workbook.Sheets[nomeAba];
 
+  // Evita arredondamento de telefones e IDs exibidos em notação científica.
+  for (const endereco of Object.keys(planilha)) {
+    const celula = planilha[endereco];
+    if (celula.t === 'n' && Number.isSafeInteger(celula.v) && celula.v >= 1e9) {
+      celula.w = String(celula.v);
+    }
+  }
+
   const linhas = XLSX.utils.sheet_to_json(planilha, {
     header: 1,
     defval: '',
@@ -125,6 +130,16 @@ export async function lerArquivoExcel(arquivo, tipo) {
   const cabecalhosNormalizados = cabecalhos.map(
     normalizarTexto
   );
+
+  // Os dois WidgetExport têm nomes semelhantes. Identifique-os pelo conteúdo.
+  if (tipo === 'marketingDia' || tipo === 'marketingAnuncio') {
+    tipo = ['marketingDia', 'marketingAnuncio'].find(chave =>
+      MODELOS[chave].colunas.every(coluna =>
+        cabecalhosNormalizados.includes(normalizarTexto(coluna))
+      )
+    ) || tipo;
+    modelo = MODELOS[tipo];
+  }
 
   const colunasAusentes = modelo.colunas.filter(
     coluna => !cabecalhosNormalizados.includes(
@@ -154,6 +169,10 @@ export async function lerArquivoExcel(arquivo, tipo) {
     )
   }));
 
+  if (tipo === 'atendimentos' && cabecalhosNormalizados.includes('tags')) {
+    indices.push({ nome: 'Tags', indice: cabecalhosNormalizados.indexOf('tags') });
+  }
+
   const dados = linhas
     .slice(1)
     .filter(linha =>
@@ -180,7 +199,7 @@ export async function lerArquivoExcel(arquivo, tipo) {
     nomeAba,
     totalRegistros: dados.length,
     totalColunas: cabecalhos.filter(Boolean).length,
-    colunas: modelo.colunas,
+    colunas: indices.map(item => item.nome),
     dados
   };
 }
@@ -199,23 +218,22 @@ export async function importarRelatorios(arquivos) {
   }
 
   const resultado = {
-    atendimentos: null,
+    atendimentos: await lerArquivoExcel(arquivos.atendimentos, 'atendimentos'),
     marketingDia: null,
     marketingAnuncio: null
   };
 
-  for (const tipo of Object.keys(MODELOS)) {
-
-    if (arquivos[tipo]) {
-
-      resultado[tipo] = await lerArquivoExcel(
-        arquivos[tipo],
-        tipo
-      );
-
+  for (const chave of ['marketingAnuncio', 'marketingDia']) {
+    const arquivo = arquivos[chave];
+    if (!arquivo) continue;
+    const relatorio = await lerArquivoExcel(arquivo, chave);
+    if (resultado[relatorio.tipo]) {
+      throw new Error('Dois arquivos do mesmo tipo. Selecione um relatório por anúncio e um por dia.');
     }
-
+    resultado[relatorio.tipo] = relatorio;
   }
-
+  if (!resultado.marketingDia || !resultado.marketingAnuncio) {
+    throw new Error('Selecione os dois WidgetExport da Suri, por anúncio e por dia.');
+  }
   return resultado;
 }

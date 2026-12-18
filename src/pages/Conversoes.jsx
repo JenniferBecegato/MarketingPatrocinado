@@ -381,7 +381,7 @@ function Conversoes({
         </span>
 
         <span>
-          Tag: {analise.filtros.tag || 'Todas'}
+          WhatsApp · Tag: {analise.filtros.tag || 'Todas'}
         </span>
 
         <span>
@@ -579,7 +579,7 @@ function Conversoes({
 
               <tr>
                 <th>Protocolo</th>
-                <th>Data inicial</th>
+                <th>Data de solicitação</th>
                 <th>Atendente</th>
                 <th>Status</th>
                 <th>Motivo de encerramento</th>
@@ -598,7 +598,7 @@ function Conversoes({
                   </td>
 
                   <td>
-                    {formatarData(item['Data Inicial'])}
+                    {formatarData(item['Data de Solicitação'])}
                   </td>
 
                   <td>

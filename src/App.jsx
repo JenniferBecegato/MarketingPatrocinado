@@ -11,8 +11,7 @@ import Anuncios from './pages/Anuncios';
 import Relatorios from './pages/Relatorios';
 
 import {
-  processarAnalise,
-  obterOpcoesFiltros
+  processarAnalise, tagInicial
 } from './services/analiseService';
 
 import './App.css';
@@ -52,20 +51,6 @@ function App() {
 
   function receberAnalise(dados) {
 
-    const { tags } = obterOpcoesFiltros(
-      dados.relatorios
-    );
-
-    const tagAnuncio = tags.find(tag =>
-
-      tag
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .trim()
-        .toLowerCase() === 'anuncio'
-
-    );
-
     setDadosImportados(dados);
 
     setFiltros({
@@ -74,8 +59,8 @@ function App() {
 
       dataFinal: dados.dataFinal,
 
-      tag: tagAnuncio || '',
 
+      tag: tagInicial(dados.relatorios),
       atendente: '',
 
       status: ''

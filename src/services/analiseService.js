@@ -1,3 +1,4 @@
+import { gerarDesempenhoAnuncios } from './anunciosService.js';
 
 /* =========================================
    NORMALIZAÇÃO DOS DADOS
@@ -11,11 +12,9 @@ function normalizar(valor) {
     .toLowerCase();
 }
 
-function extrairTags(valor) {
-  return String(valor ?? '')
-    .split(',')
-    .map(tag => tag.trim())
-    .filter(Boolean);
+export function normalizarTelefone(valor) {
+  const numero = String(valor ?? '').replace(/\D/g, '');
+  return /^55\d{10,11}$/.test(numero) ? numero.slice(2) : numero;
 }
 
 
@@ -93,15 +92,20 @@ function valoresUnicos(valores) {
   );
 }
 
+function extrairTags(item) {
+  return String(item.Tags ?? '').split(/[,;|\n]/).map(tag => tag.trim()).filter(Boolean);
+}
+
+export function tagInicial(relatorios) {
+  return obterOpcoesFiltros(relatorios).tags.find(tag => normalizar(tag) === 'anuncio') || '';
+}
+
 export function obterOpcoesFiltros(relatorios) {
 
   const dados = relatorios.atendimentos?.dados || [];
 
   return {
-    tags: valoresUnicos(
-      dados.flatMap(item => extrairTags(item.Tags))
-    ),
-
+    tags: valoresUnicos(dados.flatMap(extrairTags)),
     atendentes: valoresUnicos(
       dados.map(item => item.Atendente)
     ),
@@ -146,19 +150,15 @@ function filtrarAtendimentos(dados, filtros) {
   return dados.filter(item => {
 
     const data = converterDataISO(
-      item['Data Inicial']
+      item['Data de Solicitação']
     );
 
     if (!dentroDoPeriodo(data, filtros)) {
       return false;
     }
 
-    if (
-      filtros.tag &&
-      !extrairTags(item.Tags).some(
-        tag => normalizar(tag) === normalizar(filtros.tag)
-      )
-    ) {
+
+    if (filtros.tag && !extrairTags(item).some(tag => normalizar(tag) === normalizar(filtros.tag))) {
       return false;
     }
 
@@ -250,36 +250,12 @@ function agruparMotivos(atendimentos) {
 
 
 /* =========================================
-   CONVERTER QUANTIDADES
+   EXTRATO CLICK TO WHATSAPP
 ========================================= */
 
-function quantidadeInteira(valor) {
-
-  const texto = String(valor ?? '').trim();
-
-  if (
-    !/^(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,0+)?$/.test(texto)
-  ) {
-    return null;
-  }
-
-  const numero = Number(
-    texto.replace(/\./g, '').replace(',', '.')
-  );
-
-  return Number.isSafeInteger(numero) && numero >= 0
-    ? numero
-    : null;
-}
-
-
-/* =========================================
-   MARKETING POR DIA
-========================================= */
-
-function processarMarketingDia(relatorio, filtros) {
-
+function processarCTWA(relatorio, filtros) {
   const grupos = new Map();
+
 
   let linhasInvalidas = 0;
 
@@ -287,11 +263,9 @@ function processarMarketingDia(relatorio, filtros) {
 
     const data = converterDataISO(item.Data);
 
-    const quantidade = quantidadeInteira(
-      item['Total no dia']
-    );
-
-    if (!data || quantidade === null) {
+    const texto = String(item['Total no dia'] ?? '').trim();
+    const quantidade = Number(texto);
+    if (!data || !texto || !Number.isSafeInteger(quantidade) || quantidade < 0) {
       linhasInvalidas++;
       continue;
     }
@@ -300,10 +274,7 @@ function processarMarketingDia(relatorio, filtros) {
       continue;
     }
 
-    grupos.set(
-      data,
-      (grupos.get(data) || 0) + quantidade
-    );
+    grupos.set(data, (grupos.get(data) || 0) + quantidade);
   }
 
   const contatosPorDia = [...grupos.entries()]
@@ -320,7 +291,7 @@ function processarMarketingDia(relatorio, filtros) {
   ) / 86400000 + 1;
 
   return {
-    total: contatosPorDia.length
+    total: relatorio
       ? contatosPorDia.reduce(
           (soma, item) => soma + item.quantidade,
           0
@@ -378,8 +349,12 @@ export function processarAnalise(
 
   const unicos = semDuplicidade(dados);
 
+  const marketing = processarCTWA(relatorios.marketingDia, filtrosAtivos);
+  const whatsapp = unicos.filter(item =>
+    normalizar(item['Tipo do Canal']) === 'whatsapp'
+  );
   const atendimentos = filtrarAtendimentos(
-    unicos,
+    whatsapp,
     filtrosAtivos
   );
 
@@ -388,9 +363,7 @@ export function processarAnalise(
 
   const clientes = new Set(
     atendimentos
-      .map(item =>
-        String(item['Número'] ?? '').replace(/\D/g, '')
-      )
+      .map(item => normalizarTelefone(item.Número))
       .filter(Boolean)
   );
 
@@ -430,13 +403,6 @@ export function processarAnalise(
   );
 
 
-  /* MARKETING */
-
-  const marketing = processarMarketingDia(
-    relatorios.marketingDia,
-    filtrosAtivos
-  );
-
   const semProtocolo = dados.filter(
     item => !String(item.Protocolo ?? '').trim()
   ).length;
@@ -462,6 +428,7 @@ export function processarAnalise(
 
     indicadores: {
       clicks: marketing.total,
+      contatosAnuncio: gerarDesempenhoAnuncios(dadosImportados)?.totalContatos ?? null,
 
       atendimentos: atendimentos.length,
 
@@ -479,6 +446,12 @@ export function processarAnalise(
 
       inatividade: inatividade.length,
 
+      emAtendimento: atendimentos.filter(
+        item => normalizar(item.Status) === 'em atendimento'
+      ).length,
+      esperandoAtendimento: atendimentos.filter(
+        item => normalizar(item.Status) === 'esperando atendimento'
+      ).length,
       abertos: abertos.length
     },
 
@@ -488,8 +461,8 @@ export function processarAnalise(
 
     registros: atendimentos,
 
-    registrosSemData: unicos.filter(
-      item => !converterDataISO(item['Data Inicial'])
+    registrosSemData: whatsapp.filter(
+      item => !converterDataISO(item['Data de Solicitação'])
     ).length,
 
     registrosSemProtocolo: semProtocolo,

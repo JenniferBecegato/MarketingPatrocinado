@@ -125,7 +125,7 @@ function GraficosDashboard({
             <strong>Nenhum dado disponível</strong>
 
             <p>
-              Importe o relatório de marketing por dia.
+              Importe o relatório diário.
             </p>
 
           </div>

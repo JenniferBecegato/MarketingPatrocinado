@@ -98,7 +98,7 @@ export async function gerarPDF(relatorio, { analise, dadosImportados, secoes }, 
     }
     let identificacao = relatorio.identificacao.slice(2, 7);
     if (id === 'atendentes') {
-      identificacao = [...identificacao.slice(0, 2), ['Tag', 'ANÚNCIO']];
+      identificacao = identificacao.slice(0, 3);
     } else if (id === 'anuncios') {
       identificacao = [['Período', 'Importação completa, sem filtros do dashboard']];
     }

@@ -143,14 +143,14 @@ function Atendentes({
       valor: desempenho.totalClientes,
       icone: UserRound,
       cor: 'azul',
-      descricao: 'Clientes com a tag ANÚNCIO'
+      descricao: 'Clientes do WhatsApp'
     },
     {
       titulo: 'Atendimentos',
       valor: desempenho.totalAtendimentos,
       icone: MessagesSquare,
       cor: 'azul',
-      descricao: 'Protocolos com a tag ANÚNCIO'
+      descricao: 'Protocolos do WhatsApp'
     },
     {
       titulo: 'Compras de fórmula',
@@ -220,7 +220,7 @@ function Atendentes({
 
           <p>
             Acompanhe a distribuição dos clientes
-            provenientes dos anúncios e seus
+            do WhatsApp e seus
             resultados comerciais.
           </p>
 
@@ -250,23 +250,9 @@ function Atendentes({
           {formatarData(desempenho.dataFinal)}
         </span>
 
-        <span>Tag: ANÚNCIO</span>
+        <span>WhatsApp · Tag: {filtros.tag || 'Todas'}</span>
 
       </div>
-
-
-      {/* AVISO CASO A TAG NÃO EXISTA */}
-
-      {!desempenho.tagEncontrada && (
-
-        <div className="atendentes-aviso">
-
-          A tag ANÚNCIO não foi encontrada
-          no relatório importado.
-
-        </div>
-
-      )}
 
 
       {/* CARDS DE INDICADORES */}
@@ -300,7 +286,7 @@ function Atendentes({
           <div>
 
             <h2>
-              Clientes com tag ANÚNCIO por atendente
+              Clientes do WhatsApp por atendente
             </h2>
 
             <p>
@@ -553,8 +539,8 @@ function Atendentes({
 
           <p>
             São considerados exclusivamente os
-            atendimentos com a tag ANÚNCIO.
-            O período é herdado do dashboard.
+            atendimentos do WhatsApp.
+            O período e a tag seguem o dashboard.
           </p>
 
           <p>
@@ -569,9 +555,7 @@ function Atendentes({
           </p>
 
           <p>
-            Registros sem telefone são contabilizados
-            como atendimentos, mas não como clientes
-            únicos.
+            Os relatórios de anúncios não identificam os clientes. A tag vem do relatório de atendimentos da Suri.
           </p>
 
           <p>
