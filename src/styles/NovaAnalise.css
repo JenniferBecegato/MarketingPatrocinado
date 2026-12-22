@@ -440,6 +440,7 @@
 }
 
 .resultado-importacao form {
+  gap: 10px;
   display: flex;
   justify-content: flex-end;
   margin-top: 20px;

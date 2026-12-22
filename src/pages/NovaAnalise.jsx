@@ -742,35 +742,30 @@ function NovaAnalise({ onAnaliseConcluida }) {
           </p>
 
 
-          {/* CONFIRMAR E ABRIR DASHBOARD */}
+          <p>Ao salvar, este navegador guardará a análise, incluindo protocolos, datas, atendentes, status, motivos e links dos criativos para o Excel. Em seguida, o dashboard será aberto.</p>
+          {erroGeral && <p role="alert" className="mensagem-erro">{erroGeral}</p>}
 
           <form
             onSubmit={event => {
 
               event.preventDefault();
 
-              if (
-                typeof onAnaliseConcluida === 'function'
-              ) {
-
+              try {
                 onAnaliseConcluida(resultado);
-
-              } else {
-
-                event.currentTarget
-                  .closest('dialog')
-                  ?.close();
-
+              } catch (erro) {
+                setErroGeral(erro.message || 'Não foi possível salvar a análise.');
               }
-
             }}
           >
 
+            <button type="button" className="secondary-button" onClick={() => setResultado(null)}>
+              Cancelar
+            </button>
             <button
               className="primary-button"
               type="submit"
             >
-              OK
+              Salvar
             </button>
 
           </form>

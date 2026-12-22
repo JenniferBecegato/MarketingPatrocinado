@@ -1,7 +1,7 @@
 
 import {
   LayoutDashboard,
-  FileUp,
+  Plus,
   TrendingUp,
   Users,
   Megaphone,
@@ -18,11 +18,6 @@ const menuItems = [
     id: 'dashboard',
     label: 'Dashboard',
     icon: LayoutDashboard
-  },
-  {
-    id: 'importacao',
-    label: 'Nova análise',
-    icon: FileUp
   },
   {
     id: 'conversoes',
@@ -155,27 +150,39 @@ function Sidebar({ paginaAtiva, setPaginaAtiva }) {
         aria-label="Menu principal"
       >
 
-        {menuItems.map(({ id, label, icon: Icon }) => (
+        <div className="topbar-links">
+          {menuItems.map(({ id, label, icon: Icon }) => (
 
-          <button
-            key={id}
-            type="button"
-            className={`menu-item ${
-              paginaAtiva === id ? 'active' : ''
-            }`}
-            aria-current={
-              paginaAtiva === id ? 'page' : undefined
-            }
-            onClick={() => setPaginaAtiva(id)}
-          >
+            <button
+              key={id}
+              type="button"
+              className={`menu-item ${
+                paginaAtiva === id ? 'active' : ''
+              }`}
+              aria-current={
+                paginaAtiva === id ? 'page' : undefined
+              }
+              onClick={() => setPaginaAtiva(id)}
+            >
 
-            <Icon size={18} />
+              <Icon size={18} />
 
-            <span>{label}</span>
+              <span>{label}</span>
 
-          </button>
+            </button>
 
-        ))}
+          ))}
+        </div>
+
+        <button
+          type="button"
+          className="menu-item menu-nova-analise"
+          aria-current={paginaAtiva === 'importacao' ? 'page' : undefined}
+          onClick={() => setPaginaAtiva('importacao')}
+        >
+          <Plus size={15} aria-hidden="true" />
+          Nova análise
+        </button>
 
       </nav>
 

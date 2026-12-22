@@ -1,0 +1,376 @@
+/* =========================================
+   ESTRUTURA PRINCIPAL
+========================================= */
+
+.historico,
+.historico-detalhe {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.historico .page-heading {
+  margin-bottom: 0;
+}
+
+.historico .page-heading h1 {
+  font-size: 22px;
+  margin: 0 0 4px;
+}
+
+
+/* =========================================
+   CARDS
+========================================= */
+
+.historico-card {
+  background: #ffffff;
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 12px;
+  padding: 14px;
+  min-width: 0;
+}
+
+.historico-card h2 {
+  font-size: 15px;
+  color: var(--primary, #173454);
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+
+.historico-card p,
+.historico-rodape,
+.historico-nota {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted, #64748b);
+  margin: 4px 0 0;
+}
+
+.historico-card strong {
+  color: var(--primary, #173454);
+}
+
+
+/* =========================================
+   CABEÇALHO E SALVAMENTO
+========================================= */
+
+.historico-lista-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.historico-lista-header {
+  margin-bottom: 11px;
+}
+
+
+.historico .primary-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+
+/* =========================================
+   CAMPO DE BUSCA
+========================================= */
+
+.historico-busca {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #64748b;
+  border: 1px solid #d5dce5;
+  border-radius: 7px;
+  padding: 0 10px;
+  min-height: 34px;
+  width: min(270px, 100%);
+}
+
+.historico-busca:focus-within {
+  border-color: var(--primary, #173454);
+}
+
+.historico-busca input {
+  border: 0;
+  outline: 0;
+  width: 100%;
+  background: transparent;
+  color: var(--text, #334155);
+  font: inherit;
+  font-size: 13px;
+}
+
+
+/* =========================================
+   TABELA
+========================================= */
+
+.historico-tabela-scroll {
+  overflow-x: auto;
+}
+
+.historico-tabela {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+
+.historico-tabela thead {
+  background: #f8fafc;
+}
+
+.historico-tabela th,
+.historico-tabela td {
+  padding: 9px 8px;
+  border-bottom: 1px solid #e2e8f0;
+  vertical-align: middle;
+}
+
+.historico-tabela th {
+  font-weight: 600;
+  color: #475569;
+  white-space: nowrap;
+}
+
+.historico-tabela td {
+  color: #334155;
+}
+
+.historico-tabela small {
+  display: block;
+  font-size: 11px;
+  color: #64748b;
+  margin-top: 4px;
+}
+
+.historico-numero {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* =========================================
+   BOTÕES DE AÇÕES
+========================================= */
+
+.historico-acoes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.historico-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 31px;
+  border: 1px solid #d5dce5;
+  border-radius: 7px;
+  padding: 5px 9px;
+  background: #ffffff;
+  color: var(--primary, #173454);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.historico-button:hover {
+  background: #f1f5f9;
+}
+
+.historico-excluir {
+  color: #b84949;
+}
+
+
+/* =========================================
+   HISTÓRICO VAZIO
+========================================= */
+
+.historico-vazio {
+  min-height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 9px;
+  text-align: center;
+  color: #94a3b8;
+  padding: 20px;
+}
+
+.historico-vazio strong {
+  color: #64748b;
+}
+
+
+/* =========================================
+   ALERTAS
+========================================= */
+
+.historico-alerta {
+  border-radius: 8px;
+  padding: 10px 13px;
+  font-size: 13px;
+  margin: 0;
+}
+
+.historico-erro {
+  background: #fef2f2;
+  color: #ad3434;
+}
+
+.historico-sucesso {
+  background: #ecfdf5;
+  color: #187854;
+}
+
+
+/* =========================================
+   IDENTIFICAÇÃO DA ANÁLISE
+========================================= */
+
+.historico-metadados {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #475569;
+  font-size: 13px;
+}
+
+
+/* =========================================
+   INDICADORES
+========================================= */
+
+.historico-metricas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.historico-metrica {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.historico-metrica span {
+  font-size: 13px;
+  color: #475569;
+}
+
+.historico-metrica strong {
+  font-size: 25px;
+  font-variant-numeric: tabular-nums;
+}
+
+.historico-metrica strong.historico-verde {
+  color: #24966c;
+}
+
+
+/* =========================================
+   PAINÉIS
+========================================= */
+
+.historico-paineis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+
+/* =========================================
+   CONFERÊNCIA DOS DADOS
+========================================= */
+
+.historico-conferencia {
+  margin: 5px 0;
+  font-size: 13px;
+}
+
+.historico-conferencia div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.historico-conferencia dt {
+  color: #475569;
+}
+
+.historico-conferencia dd {
+  font-weight: 600;
+  margin: 0;
+  color: var(--primary, #173454);
+}
+
+
+/* =========================================
+   RESPONSIVIDADE
+========================================= */
+
+@media (max-width: 900px) {
+
+  .historico-metricas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .historico-paineis {
+    grid-template-columns: 1fr;
+  }
+
+}
+
+@media (max-width: 540px) {
+
+  .historico-metricas {
+    grid-template-columns: 1fr;
+  }
+
+  .historico-card {
+    padding: 14px;
+  }
+
+}
+.historico-formato {
+  margin: auto;
+  width: min(420px, 92vw);
+  padding: 26px;
+  color: #173454;
+  overflow-wrap: anywhere;
+}
+.historico-formato::backdrop { background: rgb(12 32 57 / 48%); }
+.historico-formato h2 { font-size: 20px; margin-bottom: 18px; padding-right: 24px; }
+.historico-formato .historico-fechar {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #dc2626;
+  cursor: pointer;
+}
+.historico-formato .historico-fechar:hover { background: #fee2e2; }
+.historico-formato p { margin: 6px 0 14px; color: #526987; }
+.historico-formato div { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+.historico-formato button { flex: 1; white-space: nowrap; }
+.historico-formato [role="alert"] { color: #aa3030; }

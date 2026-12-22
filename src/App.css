@@ -146,6 +146,14 @@
   gap: 8px;
   padding: 7px 40px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.topbar-links {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  padding: 4px;
+  margin: -4px;
   overflow-x: auto;
   scrollbar-width: thin;
   scrollbar-color: #47617d transparent;
@@ -176,6 +184,25 @@
 .menu-item.active {
   background: #304e70;
   color: var(--white);
+}
+
+.menu-item.menu-nova-analise {
+  margin-left: auto;
+  padding: 7px 11px;
+  font-size: 13px;
+  line-height: 16px;
+  background: var(--gold);
+  color: #0b1d30;
+  font-weight: 600;
+  gap: 4px;
+}
+
+.menu-nova-analise:hover {
+  background: #cdb277;
+}
+
+.menu-nova-analise[aria-current="page"] {
+  box-shadow: inset 0 0 0 1px #efd69e;
 }
 
 .menu-item.active svg {

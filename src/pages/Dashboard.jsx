@@ -2,16 +2,15 @@
 import { useState } from 'react';
 
 import {
-  FileUp,
   Clock3,
   MousePointerClick,
   MessagesSquare,
+  Users,
   CheckCircle2,
   ShoppingBag,
   TrendingUp,
   ClipboardList,
   Clock,
-  MessageCircle,
   SlidersHorizontal,
   Filter,
   RotateCcw
@@ -49,6 +48,13 @@ const indicadores = [
     titulo: 'Contatos por anúncio',
     icone: MessagesSquare,
     descricao: 'Total de contatos atribuídos aos anúncios do relatório completo',
+    cor: 'azul'
+  },
+  {
+    id: 'clientes',
+    titulo: 'Contatos únicos',
+    icone: Users,
+    descricao: 'Cada número de WhatsApp conta uma vez nos atendimentos filtrados.',
     cor: 'azul'
   },
   {
@@ -101,13 +107,6 @@ const indicadores = [
     descricao: 'Clientes que aguardam atendimento',
     descricaoAnuncio: 'Clientes que vieram de anúncios e aguardam atendimento',
     cor: 'dourado'
-  },
-  {
-    id: 'abertos',
-    titulo: 'Possíveis transferências',
-    icone: MessageCircle,
-    descricao: 'Uma atendente iniciou o atendimento e o transferiu para outra, que deu continuidade à conversa.',
-    cor: 'cinza'
   }
 ];
 
@@ -147,7 +146,6 @@ const calendario = {
 
 function Dashboard({
   impressao = false,
-  onImportar,
   analise = null,
   onAplicarFiltros
 }) {
@@ -346,15 +344,6 @@ function Dashboard({
           )}
 
         </div>
-
-        <button
-          className="primary-button"
-          type="button"
-          onClick={onImportar}
-        >
-          <FileUp size={18} />
-          Nova análise
-        </button>
 
       </div>
 

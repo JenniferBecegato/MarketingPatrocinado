@@ -9,7 +9,6 @@ import {
   Clock,
   MessageCircle,
   Search,
-  FileUp,
   ArrowLeft,
   ChevronLeft,
   ChevronRight,
@@ -145,7 +144,6 @@ const REGISTROS_POR_PAGINA = 10;
 function Conversoes({
   impressao = false,
   analise,
-  onImportar,
   onVoltar
 }) {
 
@@ -187,15 +185,6 @@ function Conversoes({
             visualizar as conversões.
           </p>
 
-          <button
-            type="button"
-            className="primary-button"
-            onClick={onImportar}
-          >
-            <FileUp size={18} />
-            Nova análise
-          </button>
-
         </div>
 
       </div>
@@ -216,7 +205,7 @@ function Conversoes({
     categoria: classificarAtendimento(item)
   }));
 
-  const total = classificados.length;
+  const total = indicadores.atendimentos;
 
 
   /* =========================================
@@ -275,9 +264,9 @@ function Conversoes({
 
   const distribuicao = categorias.map(item => {
 
-    const quantidade = classificados.filter(
-      registro => registro.categoria === item.id
-    ).length;
+    const quantidade = item.id === 'outros'
+      ? total - indicadores.compras - indicadores.orcamentos - indicadores.inatividade - indicadores.abertos
+      : indicadores[item.id];
 
     return {
       ...item,
@@ -489,6 +478,7 @@ function Conversoes({
 
       {/* DETALHAMENTO */}
 
+      {analise.registros && (
       <section className="conversoes-section">
 
         <div className="conversoes-section-header">
@@ -692,6 +682,7 @@ function Conversoes({
         </div>
 
       </section>
+      )}
 
 
       {/* OBSERVAÇÕES */}

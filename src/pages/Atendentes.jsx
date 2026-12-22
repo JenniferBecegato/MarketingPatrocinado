@@ -7,7 +7,6 @@ import {
   MessagesSquare,
   ShoppingBag,
   Search,
-  FileUp,
   ArrowLeft,
   BarChart3
 } from 'lucide-react';
@@ -59,9 +58,9 @@ function normalizar(valor) {
 ========================================= */
 
 function Atendentes({
+  analise,
   dadosImportados,
   filtros,
-  onImportar,
   onVoltar
 }) {
 
@@ -70,7 +69,7 @@ function Atendentes({
   const [ordenacao, setOrdenacao] =
     useState('clientes');
 
-  const desempenho = gerarDesempenhoAtendentes(
+  const desempenho = analise?.resumoAtendentes ?? gerarDesempenhoAtendentes(
     dadosImportados,
     filtros
   );
@@ -108,15 +107,6 @@ function Atendentes({
             Importe os relatórios da Suri para
             visualizar os indicadores por atendente.
           </p>
-
-          <button
-            type="button"
-            className="primary-button"
-            onClick={onImportar}
-          >
-            <FileUp size={18} />
-            Nova análise
-          </button>
 
         </div>
 

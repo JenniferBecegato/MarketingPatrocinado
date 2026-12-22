@@ -7,7 +7,6 @@ import {
   MessagesSquare,
   Search,
   ExternalLink,
-  FileUp,
   ArrowLeft,
   ChevronLeft,
   ChevronRight
@@ -94,9 +93,9 @@ const REGISTROS_POR_PAGINA = 10;
 ========================================= */
 
 function Anuncios({
+  analise,
   impressao = false,
   dadosImportados,
-  onImportar,
   onVoltar
 }) {
 
@@ -117,10 +116,10 @@ function Anuncios({
   /* PROCESSAR DADOS */
 
   const desempenho = useMemo(
-    () => gerarDesempenhoAnuncios(
+    () => analise?.resumoAnuncios ?? gerarDesempenhoAnuncios(
       dadosImportados
     ),
-    [dadosImportados]
+    [dadosImportados, analise?.resumoAnuncios]
   );
 
 
@@ -160,15 +159,6 @@ function Anuncios({
             Importe o relatório de marketing
             por anúncio da Suri.
           </p>
-
-          <button
-            type="button"
-            className="primary-button"
-            onClick={onImportar}
-          >
-            <FileUp size={18} />
-            Nova análise
-          </button>
 
         </div>
 
@@ -774,6 +764,7 @@ function Anuncios({
           DETALHAMENTO DOS CRIATIVOS
       ===================================== */}
 
+      {!analise?.resumoAnuncios && (
       <section className="anuncios-section">
 
         <div className="anuncios-section-header">
@@ -1081,6 +1072,7 @@ function Anuncios({
         </div>
 
       </section>
+      )}
 
 
       {/* =====================================

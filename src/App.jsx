@@ -9,11 +9,13 @@ import Conversoes from './pages/Conversoes';
 import Atendentes from './pages/Atendentes';
 import Anuncios from './pages/Anuncios';
 import Relatorios from './pages/Relatorios';
+import Historico from './pages/Historico';
 
 import {
   processarAnalise, tagInicial
 } from './services/analiseService';
 
+import { salvarAnaliseNoHistorico } from './services/historicoService';
 import './App.css';
 
 
@@ -51,22 +53,17 @@ function App() {
 
   function receberAnalise(dados) {
 
-    setDadosImportados(dados);
-
-    setFiltros({
-
+    const iniciais = {
       dataInicial: dados.dataInicial,
-
       dataFinal: dados.dataFinal,
-
-
       tag: tagInicial(dados.relatorios),
       atendente: '',
-
       status: ''
+    };
 
-    });
-
+    salvarAnaliseNoHistorico(processarAnalise(dados, iniciais), dados);
+    setDadosImportados(dados);
+    setFiltros(iniciais);
     setPaginaAtiva('dashboard');
 
   }
@@ -110,9 +107,6 @@ function App() {
 
           <Dashboard
 
-            onImportar={() =>
-              setPaginaAtiva('importacao')
-            }
 
             analise={analise}
 
@@ -148,9 +142,6 @@ function App() {
 
             analise={analise}
 
-            onImportar={() =>
-              setPaginaAtiva('importacao')
-            }
 
             onVoltar={() =>
               setPaginaAtiva('dashboard')
@@ -173,9 +164,6 @@ function App() {
 
             filtros={filtros}
 
-            onImportar={() =>
-              setPaginaAtiva('importacao')
-            }
 
             onVoltar={() =>
               setPaginaAtiva('dashboard')
@@ -196,9 +184,6 @@ function App() {
 
             dadosImportados={dadosImportados}
 
-            onImportar={() =>
-              setPaginaAtiva('importacao')
-            }
 
             onVoltar={() =>
               setPaginaAtiva('dashboard')
@@ -221,15 +206,22 @@ function App() {
 
             dadosImportados={dadosImportados}
 
-            onImportar={() =>
-              setPaginaAtiva('importacao')
-            }
 
             onVoltar={() =>
               setPaginaAtiva('dashboard')
             }
 
           />
+
+        );
+
+      /* HISTÓRICO */
+
+      case 'historico':
+
+        return (
+
+          <Historico />
 
         );
 

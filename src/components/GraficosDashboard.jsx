@@ -3,6 +3,7 @@ import {
   ResponsiveContainer,
   LineChart,
   Line,
+  LabelList,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -72,7 +73,7 @@ function GraficosDashboard({
               <LineChart
                 data={contatosPorDia}
                 margin={{
-                  top: 15,
+                  top: impressao ? 28 : 15,
                   right: 20,
                   left: 0,
                   bottom: 10
@@ -108,7 +109,18 @@ function GraficosDashboard({
                   strokeWidth={3}
                   dot={{ r: 3 }}
                   activeDot={{ r: 6 }}
-                />
+                >
+                  {impressao && (
+                    <LabelList
+                      dataKey="quantidade"
+                      position="top"
+                      offset={9}
+                      fill="#365f8e"
+                      fontSize={12}
+                      fontWeight={600}
+                    />
+                  )}
+                </Line>
 
               </LineChart>
 

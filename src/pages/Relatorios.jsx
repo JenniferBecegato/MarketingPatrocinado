@@ -6,7 +6,6 @@ import {
   FileText,
   FileSpreadsheet,
   Download,
-  FileUp,
   ArrowLeft,
   CheckCircle2,
   AlertCircle,
@@ -42,7 +41,6 @@ function Relatorios({
 
   dadosImportados,
 
-  onImportar,
 
   onVoltar
 
@@ -250,22 +248,6 @@ function Relatorios({
             de gerar um relatório.
 
           </p>
-
-          <button
-
-            type="button"
-
-            className="primary-button"
-
-            onClick={onImportar}
-
-          >
-
-            <FileUp size={18} />
-
-            Nova análise
-
-          </button>
 
         </div>
 

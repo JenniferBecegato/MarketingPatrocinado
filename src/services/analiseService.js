@@ -202,6 +202,20 @@ const MOTIVOS = {
   )
 };
 
+export function classificarAtendimento(item) {
+  const status = normalizar(item.Status);
+  if (status === 'em atendimento') return 'emAtendimento';
+  if (status === 'esperando atendimento') return 'esperandoAtendimento';
+  if (status === 'sem encerramento') return 'abertos';
+  if (status === 'finalizado') {
+    const motivo = normalizar(item.Motivo);
+    if (motivo === MOTIVOS.compra) return 'compras';
+    if (motivo === MOTIVOS.orcamento) return 'orcamentos';
+    if (motivo === MOTIVOS.inatividade) return 'inatividade';
+  }
+  return 'outros';
+}
+
 const CORES = {
   'sem encerramento': '#94a3b8',
   'atendimento por telefone ou presencial': '#365f8e',

@@ -2,11 +2,11 @@ import * as XLSX from 'xlsx';
 
 import {
   gerarDesempenhoAtendentes
-} from './atendentesService';
+} from './atendentesService.js';
 
 import {
   gerarDesempenhoAnuncios
-} from './anunciosService';
+} from './anunciosService.js';
 
 
 
@@ -67,14 +67,69 @@ function nomeArquivo(nome) {
    ORGANIZAR DADOS DO RELATÓRIO
 ========================================= */
 
+export function identificarRelatorio(nome, analise) {
+  const filtros = analise.filtros;
+  return [
+
+    ['Nome do relatório', nome.trim()],
+
+    ['Análise', analise.nome],
+
+    [
+      'Data inicial',
+      formatarData(analise.dataInicial)
+    ],
+
+    [
+      'Data final',
+      formatarData(analise.dataFinal)
+    ],
+
+    ['Tag', filtros.tag || 'Todas'],
+
+    [
+      'Atendente',
+      filtros.atendente || 'Todos'
+    ],
+
+    [
+      'Status',
+      filtros.status || 'Todos'
+    ],
+
+    [
+      'Gerado em',
+      new Date().toLocaleString('pt-BR')
+    ]
+
+  ];
+}
+
+export function linhasProtocolos(registros = []) {
+  return registros.map(item => [
+    String(item.Protocolo ?? ''),
+    formatarData(item['Data de Solicitação']),
+    item.Atendente || 'Não informado',
+    item.Status || 'Não informado',
+    item.Motivo || 'Não informado'
+  ]);
+}
+
+export function linhasCriativos(registros = []) {
+  return registros.map(item => [
+    item.id, item.plataforma, item.contatos, item.link || 'Indisponível'
+  ]);
+}
+
 export function montarRelatorio({
+  detalhes,
   nome,
   analise,
   dadosImportados,
   secoes
 }) {
 
-  if (!analise || !dadosImportados) {
+  if (!analise || (!dadosImportados && !analise.resumoAtendentes)) {
     throw new Error(
       'Importe os relatórios da Suri primeiro.'
     );
@@ -109,40 +164,7 @@ export function montarRelatorio({
      IDENTIFICAÇÃO
   ========================================= */
 
-  const identificacao = [
-
-    ['Nome do relatório', nome.trim()],
-
-    ['Análise', analise.nome],
-
-    [
-      'Data inicial',
-      formatarData(analise.dataInicial)
-    ],
-
-    [
-      'Data final',
-      formatarData(analise.dataFinal)
-    ],
-
-    ['Tag', filtros.tag || 'Todas'],
-
-    [
-      'Atendente',
-      filtros.atendente || 'Todos'
-    ],
-
-    [
-      'Status',
-      filtros.status || 'Todos'
-    ],
-
-    [
-      'Gerado em',
-      new Date().toLocaleString('pt-BR')
-    ]
-
-  ];
+  const identificacao = identificarRelatorio(nome, analise);
 
 
   /* =========================================
@@ -354,7 +376,7 @@ export function montarRelatorio({
   if (secoes.includes('atendentes')) {
 
     const desempenho =
-      gerarDesempenhoAtendentes(
+      analise.resumoAtendentes ?? gerarDesempenhoAtendentes(
         dadosImportados,
         filtros
       );
@@ -438,7 +460,7 @@ export function montarRelatorio({
   if (secoes.includes('anuncios')) {
 
     const desempenho =
-      gerarDesempenhoAnuncios(
+      analise.resumoAnuncios ?? gerarDesempenhoAnuncios(
         dadosImportados
       );
 
@@ -532,19 +554,7 @@ export function montarRelatorio({
 
         ],
 
-        linhas: desempenho.registros.map(
-          item => [
-
-            item.id,
-
-            item.plataforma,
-
-            item.contatos,
-
-            item.link || 'Indisponível'
-
-          ]
-        )
+        linhas: detalhes?.linhasCriativos ?? linhasCriativos(desempenho.registros)
 
       });
 
@@ -651,23 +661,7 @@ export function montarRelatorio({
 
       ],
 
-      linhas: (analise.registros || []).map(
-        item => [
-
-          String(item.Protocolo ?? ''),
-
-          formatarData(
-            item['Data de Solicitação']
-          ),
-
-          item.Atendente || 'Não informado',
-
-          item.Status || 'Não informado',
-
-          item.Motivo || 'Não informado'
-
-        ]
-      )
+      linhas: detalhes?.linhasProtocolos ?? linhasProtocolos(analise.registros)
 
     });
 
