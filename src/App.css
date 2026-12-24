@@ -390,8 +390,16 @@
     padding-inline: 15px;
   }
 
-  .topbar-user-info {
-    display: none;
+  .topbar-actions {
+    gap: 8px;
+  }
+
+  .topbar-user {
+    gap: 5px;
+  }
+
+  .topbar-user-info > * {
+    max-width: min(32vw, calc(100vw - 246px));
   }
 
   .logo-campos,

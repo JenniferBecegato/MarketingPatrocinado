@@ -168,14 +168,24 @@ function SolicitacoesAcesso() {
 
     montadoRef.current = true;
 
-    carregarSolicitacoes();
+    const periodo = 30_000;
+    let proximaConsulta;
+    let temporizador;
 
+    function consultar(silencioso = true) {
+      proximaConsulta = Date.now() + periodo;
+      temporizador = setTimeout(consultar, periodo);
+      carregarSolicitacoes(silencioso);
+    }
 
-    const intervalo = setInterval(() => {
+    function aoRetomar() {
+      if (document.hidden || Date.now() < proximaConsulta) return;
+      clearTimeout(temporizador);
+      consultar();
+    }
 
-      carregarSolicitacoes(true);
-
-    }, 30000);
+    consultar(false);
+    document.addEventListener('visibilitychange', aoRetomar);
 
 
     return () => {
@@ -184,7 +194,8 @@ function SolicitacoesAcesso() {
 
       requisicaoRef.current++;
 
-      clearInterval(intervalo);
+      clearTimeout(temporizador);
+      document.removeEventListener('visibilitychange', aoRetomar);
 
     };
 

@@ -47,8 +47,6 @@ const titulos = {
 function App({
 
   usuario,
-  perfil,
-  papel,
   onSair
 
 }) {
@@ -367,11 +365,8 @@ function App({
 
         setPaginaAtiva={setPaginaAtiva}
 
-        usuario={usuario}
-
-        perfil={perfil}
-
-        papel={papel}
+        nome={usuario.perfil.nome || 'Meu perfil'}
+        setor={usuario.perfil.setor}
 
         onSair={onSair}
 
@@ -405,10 +400,6 @@ function AppProtegido() {
 
         usuario,
 
-        perfil,
-
-        papel,
-
         onSair
 
       }) => (
@@ -418,10 +409,6 @@ function AppProtegido() {
           key={usuario.id}
 
           usuario={usuario}
-
-          perfil={perfil}
-
-          papel={papel}
 
           onSair={onSair}
 
