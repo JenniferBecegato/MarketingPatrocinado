@@ -1,0 +1,362 @@
+/* =========================================
+   SINO DE NOTIFICAÇÕES
+========================================= */
+
+.solicitacoes-notificacao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: #ffffff;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.solicitacoes-notificacao:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.solicitacoes-contador {
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20px;
+  color: #ffffff;
+  background: #d94d4d;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+
+/* =========================================
+   MODAL
+========================================= */
+
+.solicitacoes-modal {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(730px, calc(100% - 32px));
+  max-height: 85vh;
+  padding: 24px;
+  overflow-y: auto;
+  box-sizing: border-box;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  color: #1e293b;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+}
+
+.solicitacoes-modal::backdrop {
+  background: rgba(15, 23, 42, 0.48);
+  backdrop-filter: blur(2px);
+}
+
+
+/* =========================================
+   CABEÇALHO
+========================================= */
+
+.solicitacoes-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.solicitacoes-titulo {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #173454;
+}
+
+.solicitacoes-titulo h2 {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.solicitacoes-fechar,
+.solicitacoes-atualizar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: #64748b;
+  cursor: pointer;
+  border-radius: 6px;
+  padding: 7px;
+}
+
+.solicitacoes-fechar:hover,
+.solicitacoes-atualizar:hover {
+  background: #f1f5f9;
+}
+
+.solicitacoes-subheader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 12px 0 18px;
+}
+
+.solicitacoes-subheader p {
+  color: #64748b;
+  font-size: 13px;
+  margin: 0;
+}
+
+
+/* =========================================
+   LISTA DE SOLICITAÇÕES
+========================================= */
+
+.solicitacoes-lista {
+  display: flex;
+  flex-direction: column;
+}
+
+.solicitacoes-item {
+  padding: 24px 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.solicitacoes-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+
+/* =========================================
+   INFORMAÇÕES DO USUÁRIO
+========================================= */
+
+.solicitacoes-usuario {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.solicitacoes-avatar {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #edf2f6;
+  color: #173454;
+  border-radius: 50%;
+}
+
+.solicitacoes-dados {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+}
+
+.solicitacoes-dados strong {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1e293b;
+  overflow-wrap: anywhere;
+}
+
+.solicitacoes-dados span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.solicitacoes-email {
+  color: #334155;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.solicitacoes-dados small {
+  color: #64748b;
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+.solicitacoes-status {
+  flex-shrink: 0;
+  border-radius: 20px;
+  padding: 5px 9px;
+  color: #a65b20;
+  background: #fff0e1;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+
+/* =========================================
+   BOTÕES DE AÇÃO
+========================================= */
+
+.solicitacoes-acoes {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 9px;
+  margin-top: 16px;
+}
+
+.solicitacoes-recusar,
+.solicitacoes-permitir {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 9px 13px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.solicitacoes-recusar {
+  background: #ffffff;
+  border: 1px solid #e1b7b7;
+  color: #b44444;
+}
+
+.solicitacoes-recusar:hover {
+  background: #fff1f2;
+}
+
+.solicitacoes-permitir {
+  background: #25805d;
+  border: 1px solid #25805d;
+  color: #ffffff;
+}
+
+.solicitacoes-permitir:hover {
+  background: #1c684a;
+}
+
+.solicitacoes-modal button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+
+/* =========================================
+   ESTADO VAZIO E CARREGAMENTO
+========================================= */
+
+.solicitacoes-vazio {
+  min-height: 205px;
+  padding: 25px 15px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  color: #94a3b8;
+}
+
+.solicitacoes-vazio strong {
+  color: #475569;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.solicitacoes-vazio p {
+  font-size: 13px;
+  color: #64748b;
+  margin: 0;
+}
+
+
+/* =========================================
+   MENSAGENS
+========================================= */
+
+.solicitacoes-sucesso,
+.solicitacoes-erro {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  margin-top: 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.solicitacoes-sucesso {
+  color: #25805d;
+  background: #e8f5ed;
+  border: 1px solid #c4e4d0;
+}
+
+.solicitacoes-erro {
+  color: #b44444;
+  background: #fff1f2;
+  border: 1px solid #fecdd3;
+}
+
+
+/* =========================================
+   ANIMAÇÃO
+========================================= */
+
+.solicitacoes-spinner {
+  animation: solicitacoes-girar 1s linear infinite;
+}
+
+@keyframes solicitacoes-girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+/* =========================================
+   RESPONSIVIDADE
+========================================= */
+
+@media (max-width: 500px) {
+
+  .solicitacoes-modal {
+    padding: 18px;
+  }
+
+  .solicitacoes-usuario {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .solicitacoes-status {
+    margin-left: 59px;
+  }
+
+  .solicitacoes-acoes {
+    flex-wrap: wrap;
+  }
+
+  .solicitacoes-recusar,
+  .solicitacoes-permitir {
+    flex: 1;
+  }
+
+}

@@ -11,6 +11,7 @@ import {
   CircleUserRound
 } from 'lucide-react';
 
+import SolicitacoesAcesso from './SolicitacoesAcesso';
 import logoCampos from '../assets/logo-campos.webp';
 
 const menuItems = [
@@ -46,7 +47,7 @@ const menuItems = [
   }
 ];
 
-function Sidebar({ paginaAtiva, setPaginaAtiva }) {
+function Sidebar({ paginaAtiva, setPaginaAtiva, nome, setor, onSair }) {
 
   const dataAtual = new Date().toLocaleDateString('pt-BR');
 
@@ -128,16 +129,26 @@ function Sidebar({ paginaAtiva, setPaginaAtiva }) {
             <span>{dataAtual}</span>
           </div>
 
-          <div className="topbar-user">
+          <SolicitacoesAcesso />
+
+          <button
+            type="button"
+            className="topbar-user"
+            onClick={onSair}
+            title="Sair e voltar ao login"
+            aria-label={`${nome} — sair e voltar ao login`}
+          >
 
             <CircleUserRound size={32} />
 
-            <div>
-              <strong>Farmácia Campos</strong>
-              <span>Marketing</span>
-            </div>
+            <span className="topbar-user-info">
+              <strong title={nome}>{nome}</strong>
+              {setor && <span title={setor}>{setor}</span>}
+            </span>
 
-          </div>
+          </button>
+
+          
 
         </div>
 

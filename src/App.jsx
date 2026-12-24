@@ -1,7 +1,7 @@
-
 import { useState, useMemo } from 'react';
 
 import Sidebar from './components/Sidebar';
+import AcessoProtegido from './components/AcessoProtegido';
 
 import Dashboard from './pages/Dashboard';
 import NovaAnalise from './pages/NovaAnalise';
@@ -12,14 +12,23 @@ import Relatorios from './pages/Relatorios';
 import Historico from './pages/Historico';
 
 import {
-  processarAnalise, tagInicial
+  processarAnalise,
+  obterOpcoesFiltros
 } from './services/analiseService';
 
-import { salvarAnaliseNoHistorico } from './services/historicoService';
+import {
+  salvarAnaliseNoSupabase
+} from './services/historicoSupabaseService';
+
 import './App.css';
 
 
+/* =========================================
+   TÍTULOS DAS PÁGINAS
+========================================= */
+
 const titulos = {
+
   dashboard: 'Dashboard',
   importacao: 'Nova análise',
   conversoes: 'Conversões',
@@ -27,10 +36,22 @@ const titulos = {
   anuncios: 'Anúncios',
   historico: 'Histórico',
   relatorios: 'Relatórios'
+
 };
 
 
-function App() {
+/* =========================================
+   COMPONENTE PRINCIPAL
+========================================= */
+
+function App({
+
+  usuario,
+  perfil,
+  papel,
+  onSair
+
+}) {
 
 
   /* =========================================
@@ -48,22 +69,78 @@ function App() {
 
 
   /* =========================================
-     RECEBER ANÁLISE
+     RECEBER E SALVAR ANÁLISE
   ========================================= */
 
-  function receberAnalise(dados) {
+  async function receberAnalise(dados) {
 
-    const iniciais = {
+
+    /* IDENTIFICAR TAG ANÚNCIO */
+
+    const { tags } = obterOpcoesFiltros(
+      dados.relatorios
+    );
+
+
+    const tagAnuncio = tags.find(tag =>
+
+      tag
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .trim()
+        .toLowerCase() === 'anuncio'
+
+    );
+
+
+    /* CONFIGURAR FILTROS INICIAIS */
+
+    const filtrosIniciais = {
+
       dataInicial: dados.dataInicial,
+
       dataFinal: dados.dataFinal,
-      tag: tagInicial(dados.relatorios),
+
+      tag: tagAnuncio || 'ANÚNCIO',
+
       atendente: '',
+
       status: ''
+
     };
 
-    salvarAnaliseNoHistorico(processarAnalise(dados, iniciais), dados);
+
+    /* PROCESSAR INDICADORES */
+
+    const resultado = processarAnalise(
+
+      dados,
+
+      filtrosIniciais
+
+    );
+
+
+    /* SALVAR NO SUPABASE */
+
+    await salvarAnaliseNoSupabase(
+
+      resultado,
+
+      dados
+
+    );
+
+
+    /* ATUALIZAR DADOS DO SISTEMA */
+
     setDadosImportados(dados);
-    setFiltros(iniciais);
+
+    setFiltros(filtrosIniciais);
+
+
+    /* ABRIR DASHBOARD APÓS SALVAMENTO */
+
     setPaginaAtiva('dashboard');
 
   }
@@ -76,7 +153,9 @@ function App() {
   const analise = useMemo(() => {
 
     if (!dadosImportados) {
+
       return null;
+
     }
 
     return processarAnalise(
@@ -107,6 +186,9 @@ function App() {
 
           <Dashboard
 
+            onImportar={() =>
+              setPaginaAtiva('importacao')
+            }
 
             analise={analise}
 
@@ -142,6 +224,9 @@ function App() {
 
             analise={analise}
 
+            onImportar={() =>
+              setPaginaAtiva('importacao')
+            }
 
             onVoltar={() =>
               setPaginaAtiva('dashboard')
@@ -164,6 +249,9 @@ function App() {
 
             filtros={filtros}
 
+            onImportar={() =>
+              setPaginaAtiva('importacao')
+            }
 
             onVoltar={() =>
               setPaginaAtiva('dashboard')
@@ -184,6 +272,9 @@ function App() {
 
             dadosImportados={dadosImportados}
 
+            onImportar={() =>
+              setPaginaAtiva('importacao')
+            }
 
             onVoltar={() =>
               setPaginaAtiva('dashboard')
@@ -206,6 +297,9 @@ function App() {
 
             dadosImportados={dadosImportados}
 
+            onImportar={() =>
+              setPaginaAtiva('importacao')
+            }
 
             onVoltar={() =>
               setPaginaAtiva('dashboard')
@@ -215,13 +309,22 @@ function App() {
 
         );
 
+
       /* HISTÓRICO */
 
       case 'historico':
 
         return (
 
-          <Historico />
+          <Historico
+
+            usuarioId={usuario.id}
+
+            analise={analise}
+
+            dadosImportados={dadosImportados}
+
+          />
 
         );
 
@@ -237,10 +340,8 @@ function App() {
             <h2>{titulos[paginaAtiva]}</h2>
 
             <p>
-
               Esta funcionalidade será implementada
               em breve.
-
             </p>
 
           </div>
@@ -266,7 +367,16 @@ function App() {
 
         setPaginaAtiva={setPaginaAtiva}
 
+        usuario={usuario}
+
+        perfil={perfil}
+
+        papel={papel}
+
+        onSair={onSair}
+
       />
+
 
       <main className="main-content">
 
@@ -280,4 +390,50 @@ function App() {
 
 }
 
-export default App;
+
+/* =========================================
+   PROTEÇÃO DE ACESSO
+========================================= */
+
+function AppProtegido() {
+
+  return (
+
+    <AcessoProtegido>
+
+      {({
+
+        usuario,
+
+        perfil,
+
+        papel,
+
+        onSair
+
+      }) => (
+
+        <App
+
+          key={usuario.id}
+
+          usuario={usuario}
+
+          perfil={perfil}
+
+          papel={papel}
+
+          onSair={onSair}
+
+        />
+
+      )}
+
+    </AcessoProtegido>
+
+  );
+
+}
+
+
+export default AppProtegido;

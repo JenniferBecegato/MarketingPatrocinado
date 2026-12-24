@@ -9,6 +9,7 @@ import {
   Clock,
   MessageCircle,
   Search,
+  FileUp,
   ArrowLeft,
   ChevronLeft,
   ChevronRight,
@@ -16,6 +17,7 @@ import {
 } from 'lucide-react';
 
 import CardIndicador from '../components/CardIndicador';
+import { classificarAtendimento } from '../services/analiseService';
 
 import '../styles/Conversoes.css';
 
@@ -67,41 +69,6 @@ function formatarData(valor) {
    CLASSIFICAÇÃO DOS ATENDIMENTOS
 ========================================= */
 
-function classificarAtendimento(item) {
-
-  const status = normalizar(item.Status);
-  const motivo = normalizar(item.Motivo);
-
-  if (status === 'sem encerramento') {
-    return 'abertos';
-  }
-
-  if (status === 'finalizado') {
-
-    if (motivo === 'pedido / compra de formula') {
-      return 'compras';
-    }
-
-    if (
-      motivo ===
-      'orcamento de formula - compra nao finalizada'
-    ) {
-      return 'orcamentos';
-    }
-
-    if (
-      motivo ===
-      'encerrado por inatividade do cliente'
-    ) {
-      return 'inatividade';
-    }
-
-  }
-
-  return 'outros';
-}
-
-
 /* =========================================
    CONFIGURAÇÃO DAS CATEGORIAS
 ========================================= */
@@ -144,6 +111,7 @@ const REGISTROS_POR_PAGINA = 10;
 function Conversoes({
   impressao = false,
   analise,
+  onImportar,
   onVoltar
 }) {
 
@@ -185,6 +153,15 @@ function Conversoes({
             visualizar as conversões.
           </p>
 
+          <button
+            type="button"
+            className="primary-button"
+            onClick={onImportar}
+          >
+            <FileUp size={18} />
+            Nova análise
+          </button>
+
         </div>
 
       </div>
@@ -205,7 +182,7 @@ function Conversoes({
     categoria: classificarAtendimento(item)
   }));
 
-  const total = indicadores.atendimentos;
+  const total = classificados.length;
 
 
   /* =========================================
@@ -264,9 +241,9 @@ function Conversoes({
 
   const distribuicao = categorias.map(item => {
 
-    const quantidade = item.id === 'outros'
-      ? total - indicadores.compras - indicadores.orcamentos - indicadores.inatividade - indicadores.abertos
-      : indicadores[item.id];
+    const quantidade = classificados.filter(
+      registro => registro.categoria === item.id
+    ).length;
 
     return {
       ...item,
@@ -370,7 +347,7 @@ function Conversoes({
         </span>
 
         <span>
-          WhatsApp · Tag: {analise.filtros.tag || 'Todas'}
+          Tag: {analise.filtros.tag || 'Todas'}
         </span>
 
         <span>
@@ -478,7 +455,6 @@ function Conversoes({
 
       {/* DETALHAMENTO */}
 
-      {analise.registros && (
       <section className="conversoes-section">
 
         <div className="conversoes-section-header">
@@ -682,7 +658,6 @@ function Conversoes({
         </div>
 
       </section>
-      )}
 
 
       {/* OBSERVAÇÕES */}

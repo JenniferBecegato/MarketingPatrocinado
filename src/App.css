@@ -112,16 +112,56 @@
   font-size: 13px;
 }
 
+.completar-perfil {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  padding: 16px;
+  background: white;
+  color: #173451;
+  font-size: 14px;
+}
+
+.completar-perfil label {
+  display: grid;
+  gap: 5px;
+}
+
+.completar-perfil input {
+  padding: 9px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+}
+
 .topbar-user {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
-.topbar-user div {
+.topbar-user:hover strong {
+  text-decoration: underline;
+}
+
+.topbar-user-info {
   display: flex;
   flex-direction: column;
   gap: 3px;
+}
+
+.topbar-user-info > * {
+  max-width: min(240px, 25vw);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .topbar-user strong {
@@ -130,7 +170,7 @@
   color: var(--white);
 }
 
-.topbar-user span {
+.topbar-user-info span {
   color: #a8bdd3;
   font-size: 12px;
 }
@@ -350,7 +390,7 @@
     padding-inline: 15px;
   }
 
-  .topbar-user div {
+  .topbar-user-info {
     display: none;
   }
 

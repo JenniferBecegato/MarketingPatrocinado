@@ -1,8 +1,9 @@
-
 import { offset, shift } from '@floating-ui/react';
-import { useState } from 'react';
+
+import { useState, useRef } from 'react';
 
 import {
+
   FileSpreadsheet,
   UploadCloud,
   ChartNoAxesCombined,
@@ -10,18 +11,27 @@ import {
   CheckCircle2,
   AlertCircle,
   LoaderCircle,
+  Save,
   X
+
 } from 'lucide-react';
 
-import DatePicker, { registerLocale } from 'react-datepicker';
+import DatePicker, {
+  registerLocale
+} from 'react-datepicker';
 
 import { ptBR } from 'date-fns/locale';
+
 import { format, isValid } from 'date-fns';
 
-import { importarRelatorios } from '../services/excelService';
+import {
+  importarRelatorios
+} from '../services/excelService';
 
 import 'react-datepicker/dist/react-datepicker.css';
+
 import '../styles/NovaAnalise.css';
+
 
 registerLocale('pt-BR', ptBR);
 
@@ -31,33 +41,63 @@ registerLocale('pt-BR', ptBR);
 ========================================= */
 
 const calendario = {
+
   locale: 'pt-BR',
+
   dateFormat: 'dd/MM/yyyy',
+
   placeholderText: 'DD/MM/AAAA',
+
   popperPlacement: 'bottom-start',
 
   popperProps: {
+
     middleware: [
+
       offset(6),
+
       shift({ padding: 8 })
+
     ]
+
   },
 
   showPopperArrow: false,
 
+
   onCalendarOpen() {
+
     requestAnimationFrame(() => {
+
       document
-        .querySelector('.analise-fields .react-datepicker-popper')
-        ?.scrollIntoView({ block: 'nearest' });
+
+        .querySelector(
+          '.analise-fields .react-datepicker-popper'
+        )
+
+        ?.scrollIntoView({
+          block: 'nearest'
+        });
+
     });
+
   }
+
 };
 
+
+/* =========================================
+   ABRIR MODAL DE RESULTADO
+========================================= */
+
 function abrirResumo(dialog) {
+
   if (dialog && !dialog.open) {
+
     dialog.showModal();
+
   }
+
 }
 
 
@@ -66,24 +106,46 @@ function abrirResumo(dialog) {
 ========================================= */
 
 const relatorios = [
+
   {
+
     id: 'atendimentos',
+
     titulo: 'Relatório de atendimentos',
-    descricao: 'Solicitações, protocolos, status e motivos de encerramento.',
+
+    descricao:
+      'Tags, protocolos, status e motivos de encerramento.',
+
     obrigatorio: true
+
   },
+
   {
-    id: 'marketingAnuncio',
-    titulo: 'Contatos por anúncio',
-    descricao: 'WidgetExport com Anúncio, Criativo e Contatos.',
-    obrigatorio: true
-  },
-  {
+
     id: 'marketingDia',
-    titulo: 'Click to WhatsApp por dia',
-    descricao: 'WidgetExport com Data e Total no dia.',
-    obrigatorio: true
+
+    titulo: 'Marketing por dia',
+
+    descricao:
+      'Quantidade de contatos recebidos por dia.',
+
+    obrigatorio: false
+
+  },
+
+  {
+
+    id: 'marketingAnuncio',
+
+    titulo: 'Marketing por anúncio',
+
+    descricao:
+      'Identificação dos anúncios, links e quantidade de contatos.',
+
+    obrigatorio: false
+
   }
+
 ];
 
 
@@ -93,19 +155,46 @@ const relatorios = [
 
 function NovaAnalise({ onAnaliseConcluida }) {
 
-  /* ESTADOS */
+
+  /* =========================================
+     ESTADOS
+  ========================================= */
 
   const [nome, setNome] = useState('');
 
-  const [dataInicial, setDataInicial] = useState(null);
-  const [dataFinal, setDataFinal] = useState(null);
+  const [dataInicial, setDataInicial] =
+    useState(null);
 
-  const [arquivos, setArquivos] = useState({});
-  const [erros, setErros] = useState({});
+  const [dataFinal, setDataFinal] =
+    useState(null);
 
-  const [processando, setProcessando] = useState(false);
-  const [erroGeral, setErroGeral] = useState('');
-  const [resultado, setResultado] = useState(null);
+  const [arquivos, setArquivos] =
+    useState({});
+
+  const [erros, setErros] =
+    useState({});
+
+  const [processando, setProcessando] =
+    useState(false);
+
+  const [erroGeral, setErroGeral] =
+    useState('');
+
+  const [resultado, setResultado] =
+    useState(null);
+
+
+  /* ESTADOS DE SALVAMENTO */
+
+  const [salvando, setSalvando] =
+    useState(false);
+
+  const [erroSalvamento, setErroSalvamento] =
+    useState('');
+
+  const salvandoRef = useRef(false);
+
+  const ocupado = processando || salvando;
 
 
   /* =========================================
@@ -116,34 +205,54 @@ function NovaAnalise({ onAnaliseConcluida }) {
 
     const arquivo = event.target.files?.[0];
 
-    if (!arquivo) return;
+    if (!arquivo || ocupado) return;
+
 
     setResultado(null);
+
     setErroGeral('');
+
+    setErroSalvamento('');
+
 
     if (!arquivo.name.toLowerCase().endsWith('.xlsx')) {
 
       setErros(anterior => ({
+
         ...anterior,
+
         [tipo]: 'Selecione um arquivo no formato .xlsx.'
+
       }));
+
 
       event.target.value = '';
 
       return;
+
     }
 
+
     setArquivos(anterior => ({
+
       ...anterior,
+
       [tipo]: arquivo
+
     }));
+
 
     setErros(anterior => ({
+
       ...anterior,
+
       [tipo]: ''
+
     }));
 
+
     event.target.value = '';
+
   }
 
 
@@ -153,22 +262,37 @@ function NovaAnalise({ onAnaliseConcluida }) {
 
   function removerArquivo(tipo) {
 
+    if (ocupado) return;
+
+
     setArquivos(anterior => {
 
-      const novosArquivos = { ...anterior };
+      const novosArquivos = {
+        ...anterior
+      };
 
       delete novosArquivos[tipo];
 
       return novosArquivos;
+
     });
 
+
     setErros(anterior => ({
+
       ...anterior,
+
       [tipo]: ''
+
     }));
 
+
     setResultado(null);
+
     setErroGeral('');
+
+    setErroSalvamento('');
+
   }
 
 
@@ -178,13 +302,24 @@ function NovaAnalise({ onAnaliseConcluida }) {
 
   function limparAnalise() {
 
+    if (ocupado) return;
+
     setNome('');
+
     setDataInicial(null);
+
     setDataFinal(null);
+
     setArquivos({});
+
     setErros({});
+
     setErroGeral('');
+
     setResultado(null);
+
+    setErroSalvamento('');
+
   }
 
 
@@ -194,10 +329,14 @@ function NovaAnalise({ onAnaliseConcluida }) {
 
   async function processarAnalise() {
 
-    if (processando) return;
+    if (ocupado) return;
+
 
     setErroGeral('');
+
     setResultado(null);
+
+    setErroSalvamento('');
 
 
     /* VALIDAR NOME */
@@ -205,13 +344,23 @@ function NovaAnalise({ onAnaliseConcluida }) {
     if (!nome.trim()) {
 
       setErros(anterior => ({
+
         ...anterior,
+
         nome: 'Informe o nome da análise.'
+
       }));
 
-      document.getElementById('nomeAnalise').focus();
+
+      document
+
+        .getElementById('nomeAnalise')
+
+        ?.focus();
+
 
       return;
+
     }
 
 
@@ -220,11 +369,15 @@ function NovaAnalise({ onAnaliseConcluida }) {
     if (!arquivos.atendimentos) {
 
       setErroGeral(
+
         'Selecione o relatório de atendimentos da Suri. ' +
+
         'Esse arquivo é obrigatório para realizar a análise.'
+
       );
 
       return;
+
     }
 
 
@@ -237,6 +390,7 @@ function NovaAnalise({ onAnaliseConcluida }) {
       );
 
       return;
+
     }
 
 
@@ -249,13 +403,21 @@ function NovaAnalise({ onAnaliseConcluida }) {
       );
 
       return;
+
     }
 
 
     /* CONVERTER DATAS */
 
-    const inicio = format(dataInicial, 'yyyy-MM-dd');
-    const fim = format(dataFinal, 'yyyy-MM-dd');
+    const inicio = format(
+      dataInicial,
+      'yyyy-MM-dd'
+    );
+
+    const fim = format(
+      dataFinal,
+      'yyyy-MM-dd'
+    );
 
 
     /* VALIDAR PERÍODO */
@@ -263,10 +425,13 @@ function NovaAnalise({ onAnaliseConcluida }) {
     if (inicio > fim) {
 
       setErroGeral(
+
         'A data inicial não pode ser maior que a data final.'
+
       );
 
       return;
+
     }
 
 
@@ -274,30 +439,108 @@ function NovaAnalise({ onAnaliseConcluida }) {
 
     setProcessando(true);
 
+
     try {
 
-      const dadosImportados = await importarRelatorios(
-        arquivos
-      );
+      const dadosImportados =
+        await importarRelatorios(arquivos);
+
 
       setResultado({
+
         nome: nome.trim(),
+
         dataInicial: inicio,
+
         dataFinal: fim,
+
         relatorios: dadosImportados
+
       });
+
 
     } catch (erro) {
 
       setErroGeral(
-        erro.message || 'Erro ao processar os arquivos.'
+
+        erro.message ||
+
+        'Erro ao processar os arquivos.'
+
       );
+
 
     } finally {
 
       setProcessando(false);
 
     }
+
+  }
+
+
+  /* =========================================
+     SALVAR ANÁLISE NO SUPABASE
+  ========================================= */
+
+  async function salvarResultado(event) {
+
+    event.preventDefault();
+
+
+    if (salvandoRef.current || !resultado) {
+
+      return;
+
+    }
+
+
+    if (
+      typeof onAnaliseConcluida !== 'function'
+    ) {
+
+      setErroSalvamento(
+
+        'Não foi possível iniciar o salvamento.'
+
+      );
+
+      return;
+
+    }
+
+
+    salvandoRef.current = true;
+
+    setSalvando(true);
+
+    setErroSalvamento('');
+
+
+    try {
+
+      await onAnaliseConcluida(resultado);
+
+
+    } catch (erro) {
+
+      setErroSalvamento(
+
+        erro.message ||
+
+        'Não foi possível salvar a análise.'
+
+      );
+
+
+    } finally {
+
+      salvandoRef.current = false;
+
+      setSalvando(false);
+
+    }
+
   }
 
 
@@ -306,7 +549,9 @@ function NovaAnalise({ onAnaliseConcluida }) {
   ========================================= */
 
   return (
+
     <div className="nova-analise">
+
 
       {/* CABEÇALHO */}
 
@@ -317,8 +562,10 @@ function NovaAnalise({ onAnaliseConcluida }) {
           <h1>Nova análise</h1>
 
           <p>
+
             Importe os relatórios da Suri para iniciar
             uma análise de marketing.
+
           </p>
 
         </div>
@@ -332,6 +579,7 @@ function NovaAnalise({ onAnaliseConcluida }) {
 
         <h2>Identificação da análise</h2>
 
+
         <div className="analise-fields">
 
 
@@ -340,46 +588,80 @@ function NovaAnalise({ onAnaliseConcluida }) {
           <div className="form-group campo-nome">
 
             <label htmlFor="nomeAnalise">
+
               Nome da análise
+
             </label>
 
+
             <input
+
               id="nomeAnalise"
+
               required
+
               aria-invalid={Boolean(erros.nome)}
+
               aria-describedby={
                 erros.nome ? 'erroNome' : undefined
               }
+
               type="text"
+
               placeholder="Ex.: Campanha de dezembro"
+
               value={nome}
-              disabled={processando}
+
+              disabled={ocupado}
+
               onChange={e => {
 
                 setNome(e.target.value);
 
-                if (erros.nome && e.target.value.trim()) {
+
+                if (
+                  erros.nome &&
+                  e.target.value.trim()
+                ) {
 
                   setErros(anterior => ({
+
                     ...anterior,
+
                     nome: ''
+
                   }));
 
                 }
 
+
                 setResultado(null);
+
                 setErroGeral('');
+
+                setErroSalvamento('');
+
               }}
+
             />
 
+
             {erros.nome && (
+
               <span
+
                 id="erroNome"
+
                 className="mensagem-erro"
+
                 role="alert"
+
               >
+
                 {erros.nome}
+
               </span>
+
             )}
 
           </div>
@@ -390,27 +672,50 @@ function NovaAnalise({ onAnaliseConcluida }) {
           <div className="form-group">
 
             <label htmlFor="dataInicial">
+
               Data inicial
+
             </label>
 
+
             <DatePicker
+
               id="dataInicial"
+
               selected={dataInicial}
+
               onChange={data => {
+
                 setDataInicial(data);
+
                 setResultado(null);
+
                 setErroGeral('');
+
+                setErroSalvamento('');
+
               }}
+
               {...calendario}
+
               maxDate={dataFinal || undefined}
-              disabled={processando}
+
+              disabled={ocupado}
+
               showIcon
+
               toggleCalendarOnIconClick
+
               showMonthDropdown
+
               showYearDropdown
+
               dropdownMode="select"
+
               strictParsing
+
               autoComplete="off"
+
             />
 
           </div>
@@ -421,27 +726,50 @@ function NovaAnalise({ onAnaliseConcluida }) {
           <div className="form-group">
 
             <label htmlFor="dataFinal">
+
               Data final
+
             </label>
 
+
             <DatePicker
+
               id="dataFinal"
+
               selected={dataFinal}
+
               onChange={data => {
+
                 setDataFinal(data);
+
                 setResultado(null);
+
                 setErroGeral('');
+
+                setErroSalvamento('');
+
               }}
+
               {...calendario}
+
               minDate={dataInicial || undefined}
-              disabled={processando}
+
+              disabled={ocupado}
+
               showIcon
+
               toggleCalendarOnIconClick
+
               showMonthDropdown
+
               showYearDropdown
+
               dropdownMode="select"
+
               strictParsing
+
               autoComplete="off"
+
             />
 
           </div>
@@ -455,12 +783,16 @@ function NovaAnalise({ onAnaliseConcluida }) {
 
       <section className="analise-section">
 
+
         <div className="section-heading">
 
           <h2>Relatórios da Suri</h2>
 
           <span>
-            {Object.keys(arquivos).length} de 3 arquivos selecionados
+
+            {Object.keys(arquivos).length}
+            {' de 3 arquivos selecionados'}
+
           </span>
 
         </div>
@@ -473,32 +805,57 @@ function NovaAnalise({ onAnaliseConcluida }) {
           {relatorios.map(relatorio => (
 
             <div
+
               key={relatorio.id}
+
               className={`upload-card ${
+
                 arquivos[relatorio.id]
+
                   ? 'arquivo-carregado'
+
                   : ''
+
               }`}
+
             >
 
+
               <div className="upload-icon">
+
                 <FileSpreadsheet size={22} />
+
               </div>
+
 
               <h3>{relatorio.titulo}</h3>
 
+
               <p>{relatorio.descricao}</p>
 
+
               <span
+
                 className={`tipo-arquivo ${
+
                   relatorio.obrigatorio
+
                     ? 'obrigatorio'
+
                     : ''
+
                 }`}
+
               >
+
                 {relatorio.obrigatorio
+
                   ? 'Obrigatório'
-                  : 'Opcional'}
+
+                  : 'Opcional'
+
+                }
+
               </span>
 
 
@@ -508,35 +865,63 @@ function NovaAnalise({ onAnaliseConcluida }) {
 
                 <div className="arquivo-info">
 
+
                   <CheckCircle2 size={22} />
+
 
                   <div className="arquivo-detalhes">
 
                     <strong
-                      title={arquivos[relatorio.id].name}
+
+                      title={
+                        arquivos[relatorio.id].name
+                      }
+
                     >
+
                       {arquivos[relatorio.id].name}
+
                     </strong>
 
+
                     <span>
+
                       {(
-                        arquivos[relatorio.id].size / 1024
+
+                        arquivos[relatorio.id].size /
+                        1024
+
                       ).toFixed(1)} KB
+
                     </span>
 
                   </div>
 
+
                   <button
+
                     type="button"
+
                     className="remover-arquivo"
-                    disabled={processando}
+
+                    disabled={ocupado}
+
                     title="Remover arquivo"
-                    aria-label={`Remover ${relatorio.titulo}`}
-                    onClick={() =>
-                      removerArquivo(relatorio.id)
+
+                    aria-label={
+                      `Remover ${relatorio.titulo}`
                     }
+
+                    onClick={() =>
+
+                      removerArquivo(relatorio.id)
+
+                    }
+
                   >
+
                     <X size={18} />
+
                   </button>
 
                 </div>
@@ -551,17 +936,29 @@ function NovaAnalise({ onAnaliseConcluida }) {
 
                   <span>Formato Excel (.xlsx)</span>
 
+
                   <input
+
                     type="file"
+
                     accept=".xlsx"
-                    disabled={processando}
+
+                    disabled={ocupado}
+
                     aria-label={relatorio.titulo}
+
                     onChange={event =>
+
                       selecionarArquivo(
+
                         event,
+
                         relatorio.id
+
                       )
+
                     }
+
                   />
 
                 </label>
@@ -574,10 +971,15 @@ function NovaAnalise({ onAnaliseConcluida }) {
               {erros[relatorio.id] && (
 
                 <p
+
                   className="mensagem-erro"
+
                   role="alert"
+
                 >
+
                   {erros[relatorio.id]}
+
                 </p>
 
               )}
@@ -593,11 +995,16 @@ function NovaAnalise({ onAnaliseConcluida }) {
 
         <div className="aviso-privacidade">
 
+
           <ShieldCheck size={22} />
 
+
           <p>
-            Os arquivos são processados localmente,
-            sem envio dos dados dos clientes para servidores.
+
+            As planilhas são processadas localmente.
+            Somente os resultados consolidados são
+            armazenados no histórico compartilhado.
+
           </p>
 
         </div>
@@ -605,16 +1012,25 @@ function NovaAnalise({ onAnaliseConcluida }) {
       </section>
 
 
-      {/* MENSAGEM DE ERRO */}
+      {/* MENSAGEM DE ERRO GERAL */}
 
       {erroGeral && (
 
         <div
+
           className="analise-erro-geral"
+
           role="alert"
+
         >
 
-          <AlertCircle size={16} aria-hidden="true" />
+          <AlertCircle
+
+            size={16}
+
+            aria-hidden="true"
+
+          />
 
           <p>{erroGeral}</p>
 
@@ -627,20 +1043,34 @@ function NovaAnalise({ onAnaliseConcluida }) {
 
       <div className="analise-actions">
 
-        <button
-          type="button"
-          className="secondary-button"
-          disabled={processando}
-          onClick={limparAnalise}
-        >
-          Limpar
-        </button>
 
         <button
+
           type="button"
+
+          className="secondary-button"
+
+          disabled={ocupado}
+
+          onClick={limparAnalise}
+
+        >
+
+          Limpar
+
+        </button>
+
+
+        <button
+
+          type="button"
+
           className="primary-button"
-          disabled={processando}
+
+          disabled={ocupado}
+
           onClick={processarAnalise}
+
         >
 
           {processando ? (
@@ -648,8 +1078,11 @@ function NovaAnalise({ onAnaliseConcluida }) {
             <>
 
               <LoaderCircle
+
                 size={19}
+
                 className="icone-carregando"
+
               />
 
               Processando arquivos...
@@ -678,24 +1111,55 @@ function NovaAnalise({ onAnaliseConcluida }) {
       {resultado && (
 
         <dialog
+
           ref={abrirResumo}
+
           className="resultado-importacao"
+
           aria-labelledby="titulo-resultado"
-          onClose={() => setResultado(null)}
+
+          onCancel={event => {
+
+            if (salvandoRef.current) {
+
+              event.preventDefault();
+
+            }
+
+          }}
+
+          onClose={() => {
+
+            setResultado(null);
+
+            setErroSalvamento('');
+
+          }}
+
         >
+
+
+          {/* CABEÇALHO DO MODAL */}
 
           <div className="resultado-header">
 
             <CheckCircle2 size={32} />
 
+
             <div>
 
               <h2 id="titulo-resultado">
+
                 Importação concluída com sucesso!
+
               </h2>
 
+
               <p>
-                Os arquivos foram lidos e validados corretamente.
+
+                Os arquivos foram lidos e validados
+                corretamente.
+
               </p>
 
             </div>
@@ -708,26 +1172,47 @@ function NovaAnalise({ onAnaliseConcluida }) {
           <div className="resultado-grid">
 
             {Object.entries(resultado.relatorios)
-              .filter(([, relatorio]) => relatorio !== null)
+
+              .filter(([, relatorio]) =>
+                Boolean(relatorio)
+              )
+
               .map(([tipo, relatorio]) => (
 
                 <div
+
                   className="resultado-item"
+
                   key={tipo}
+
                 >
+
 
                   <FileSpreadsheet size={24} />
 
+
                   <h3>{relatorio.nome}</h3>
 
+
                   <strong>
-                    {relatorio.totalRegistros.toLocaleString('pt-BR')}
+
+                    {relatorio.totalRegistros
+
+                      .toLocaleString('pt-BR')
+
+                    }
+
                   </strong>
+
 
                   <span>Registros importados</span>
 
+
                   <small>
-                    {relatorio.totalColunas} colunas encontradas
+
+                    {relatorio.totalColunas}
+                    {' colunas encontradas'}
+
                   </small>
 
                 </div>
@@ -736,36 +1221,82 @@ function NovaAnalise({ onAnaliseConcluida }) {
 
           </div>
 
+
+          {/* OBSERVAÇÃO */}
+
           <p className="resultado-observacao">
-            As quantidades apresentadas correspondem aos
-            registros importados, antes dos filtros de análise.
+
+            As quantidades apresentadas correspondem
+            aos registros importados, antes dos filtros
+            de análise.
+
           </p>
 
 
-          <p>Ao salvar, este navegador guardará a análise, incluindo protocolos, datas, atendentes, status, motivos e links dos criativos para o Excel. Em seguida, o dashboard será aberto.</p>
-          {erroGeral && <p role="alert" className="mensagem-erro">{erroGeral}</p>}
+          {/* ERRO DE SALVAMENTO */}
 
-          <form
-            onSubmit={event => {
+          {erroSalvamento && (
 
-              event.preventDefault();
+            <div
 
-              try {
-                onAnaliseConcluida(resultado);
-              } catch (erro) {
-                setErroGeral(erro.message || 'Não foi possível salvar a análise.');
-              }
-            }}
-          >
+              className="erro-salvamento"
 
-            <button type="button" className="secondary-button" onClick={() => setResultado(null)}>
-              Cancelar
-            </button>
-            <button
-              className="primary-button"
-              type="submit"
+              role="alert"
+
             >
-              Salvar
+
+              <AlertCircle size={18} />
+
+              <span>{erroSalvamento}</span>
+
+            </div>
+
+          )}
+
+
+          {/* SALVAR E ABRIR DASHBOARD */}
+
+          <form onSubmit={salvarResultado}>
+
+
+            <button
+
+              className="primary-button"
+
+              type="submit"
+
+              disabled={salvando}
+
+            >
+
+              {salvando ? (
+
+                <>
+
+                  <LoaderCircle
+
+                    size={18}
+
+                    className="spinner-salvamento"
+
+                  />
+
+                  Salvando análise...
+
+                </>
+
+              ) : (
+
+                <>
+
+                  <Save size={18} />
+
+                  Salvar
+
+                </>
+
+              )}
+
             </button>
 
           </form>
@@ -775,7 +1306,10 @@ function NovaAnalise({ onAnaliseConcluida }) {
       )}
 
     </div>
+
   );
+
 }
+
 
 export default NovaAnalise;

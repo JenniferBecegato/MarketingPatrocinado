@@ -1,0 +1,497 @@
+/* =========================================
+   ESTRUTURA DA TELA DE LOGIN E CADASTRO
+========================================= */
+
+.login-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  box-sizing: border-box;
+
+  background: linear-gradient(
+    135deg,
+    #10263c,
+    #173454,
+    #24496b
+  );
+}
+
+
+/* =========================================
+   CARD PRINCIPAL
+========================================= */
+
+.login-card {
+  width: 100%;
+  max-width: 420px;
+  background: #ffffff;
+  border-radius: 16px;
+  overflow: hidden;
+
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.25);
+}
+
+
+/* =========================================
+   IDENTIDADE VISUAL
+========================================= */
+
+.login-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 10px;
+  padding: 35px 24px 28px;
+
+  background: #173454;
+}
+
+.login-logo {
+  width: 190px;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.login-brand span {
+  color: #c7a66b;
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: 2px;
+}
+
+
+/* =========================================
+   CONTEÚDO
+========================================= */
+
+.login-content {
+  padding: 32px;
+}
+
+.login-heading {
+  margin-bottom: 26px;
+}
+
+.login-heading h1 {
+  color: #173454;
+  font-size: 25px;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.login-heading p {
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+
+/* =========================================
+   GRUPOS DE CAMPOS
+========================================= */
+
+.login-group {
+  display: flex;
+  flex-direction: column;
+
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.login-group label {
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+
+/* =========================================
+   CAMPOS DE ENTRADA
+========================================= */
+
+.login-input {
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+  min-height: 47px;
+  padding: 0 13px;
+
+  border: 1px solid #d5dce5;
+  border-radius: 8px;
+
+  background: #ffffff;
+  color: #64748b;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.login-input:focus-within {
+  border-color: #173454;
+
+  box-shadow:
+    0 0 0 3px rgba(23, 52, 84, 0.08);
+}
+
+.login-input > svg {
+  flex-shrink: 0;
+}
+
+.login-input input {
+  flex: 1;
+
+  width: 100%;
+  min-width: 0;
+  height: 45px;
+
+  border: none;
+  outline: none;
+  background: transparent;
+
+  color: #334155;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.login-input input::placeholder {
+  color: #94a3b8;
+}
+
+.login-input input:disabled {
+  cursor: not-allowed;
+}
+
+
+/* =========================================
+   VISIBILIDADE DA SENHA
+========================================= */
+
+.login-toggle-password {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 4px;
+
+  background: transparent;
+  border: none;
+
+  color: #64748b;
+  cursor: pointer;
+}
+
+.login-toggle-password:hover {
+  color: #173454;
+}
+
+
+/* =========================================
+   BOTÕES ENTRAR E CADASTRAR
+========================================= */
+
+.login-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 10px;
+
+  width: 100%;
+  min-height: 46px;
+  margin-top: 26px;
+
+  background: #173454;
+
+  border: none;
+  border-radius: 8px;
+
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.login-submit:hover:not(:disabled) {
+  background: #24496b;
+}
+
+.login-submit:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+
+/* =========================================
+   ALTERNAR ENTRE LOGIN E CADASTRO
+========================================= */
+
+.login-switch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+
+  gap: 7px;
+  margin-top: 22px;
+
+  font-size: 13px;
+  color: #64748b;
+}
+
+.login-switch button {
+  background: transparent;
+  border: none;
+
+  padding: 2px;
+
+  color: #173454;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: color 0.2s ease;
+}
+
+.login-switch button:hover {
+  color: #b18d4d;
+  text-decoration: underline;
+}
+
+.login-switch button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+
+/* =========================================
+   MENSAGENS DE ERRO
+========================================= */
+
+.login-error {
+  display: flex;
+  align-items: center;
+
+  gap: 9px;
+  padding: 12px;
+
+  background: #fef2f2;
+
+  border: 1px solid #fecaca;
+  border-radius: 7px;
+
+  color: #b91c1c;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.login-error svg {
+  flex-shrink: 0;
+}
+
+
+/* =========================================
+   RODAPÉ
+========================================= */
+
+.login-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 7px;
+
+  margin-top: 26px;
+  padding-top: 20px;
+
+  border-top: 1px solid #e2e8f0;
+
+  color: #64748b;
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.login-footer svg {
+  flex-shrink: 0;
+}
+
+
+/* =========================================
+   CARREGAMENTO, CONFIRMAÇÃO E ACESSO RESTRITO
+========================================= */
+
+.login-status {
+  width: 100%;
+  max-width: 400px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  gap: 16px;
+  padding: 32px;
+
+  background: #ffffff;
+  color: #173454;
+
+  border-radius: 12px;
+  box-sizing: border-box;
+
+  text-align: center;
+
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.20);
+}
+
+.login-status h2 {
+  font-size: 22px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.login-status p {
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.login-status .login-submit {
+  margin-top: 8px;
+}
+
+
+/* =========================================
+   ANIMAÇÃO DE CARREGAMENTO
+========================================= */
+
+.login-spinner {
+  animation: login-rotate 0.8s linear infinite;
+}
+
+@keyframes login-rotate {
+
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+
+}
+
+
+/* =========================================
+   SESSÃO DO USUÁRIO
+========================================= */
+
+
+
+/* =========================================
+   ACESSIBILIDADE
+========================================= */
+
+.login-submit:focus-visible,
+.login-switch button:focus-visible,
+.login-toggle-password:focus-visible {
+  outline: 2px solid #c7a66b;
+  outline-offset: 3px;
+}
+
+
+/* =========================================
+   RESPONSIVIDADE
+========================================= */
+
+@media (max-width: 480px) {
+
+  .login-container {
+    padding: 16px;
+  }
+
+  .login-content {
+    padding: 24px;
+  }
+
+  .login-brand {
+    padding: 28px 20px;
+  }
+
+  .login-logo {
+    width: 160px;
+  }
+
+  .login-brand span {
+    font-size: 21px;
+  }
+
+  .login-heading h1 {
+    font-size: 23px;
+  }
+
+  .login-switch {
+    font-size: 12px;
+  }
+
+  .login-switch button {
+    font-size: 12px;
+  }
+
+
+}
+.login-card {
+  min-width: 0;
+}
+
+.login-toggle-password {
+  flex: 0 0 38px;
+  height: 38px;
+  margin-right: -8px;
+  border-radius: 6px;
+}
+
+.cadastro {
+  padding: 12px;
+  min-height: 100dvh;
+}
+
+.cadastro .login-card { max-width: 390px; }
+.cadastro .login-brand { padding: 15px; gap: 4px; }
+.cadastro .login-logo { width: 150px; }
+.cadastro .login-brand span { font-size: 18px; }
+.cadastro .login-content { padding: 18px clamp(12px, 5vw, 24px); }
+.cadastro .login-heading { margin-bottom: 14px; }
+.cadastro .login-heading h1 { font-size: 22px; margin-bottom: 4px; }
+.cadastro .login-heading p { font-size: 13px; }
+.cadastro .login-group { gap: 4px; margin-bottom: 11px; }
+.cadastro .login-input { min-height: 40px; gap: 7px; padding-inline: 10px; }
+.cadastro .login-input input { height: 38px; }
+.cadastro .login-submit { margin-top: 14px; min-height: 42px; }
+.cadastro .login-switch { margin-top: 12px; }
+.cadastro .login-footer { margin-top: 10px; padding-top: 10px; }
+
+@media (max-height: 660px) {
+  .cadastro .login-brand { flex-direction: row; gap: 12px; padding: 12px; }
+  .cadastro .login-logo { width: 42%; max-width: 130px; }
+  .cadastro .login-brand span { font-size: 16px; }
+  .cadastro .login-content { padding-block: 12px; }
+  .cadastro .login-group { margin-bottom: 8px; }
+}

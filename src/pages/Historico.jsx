@@ -1,19 +1,29 @@
 import { useEffect, useState } from 'react';
 
 import {
+
   Archive,
   Eye,
   Trash2,
   ArrowLeft,
-  X,
-  Search
+  Search,
+  LoaderCircle,
+  RefreshCw
+
 } from 'lucide-react';
 
 import {
-  listarHistorico,
-  excluirAnaliseDoHistorico,
+
+  listarHistoricoSupabase,
+  excluirAnaliseSupabase
+
+} from '../services/historicoSupabaseService';
+
+import {
+
   formatarDataHistorico,
   formatarSalvoEm
+
 } from '../services/historicoService';
 
 import '../styles/Historico.css';
@@ -24,63 +34,169 @@ import '../styles/Historico.css';
 ========================================= */
 
 const METRICAS = [
+
   ['contatosPorAnuncio', 'Contatos por anúncio'],
+
   ['clientes', 'Clientes únicos'],
+
   ['compras', 'Compras de fórmula'],
-  ['conversao', 'Taxa de conversão por atendimento'],
+
+  ['conversao', 'Taxa de conversão'],
+
   ['finalizados', 'Atendimentos finalizados'],
+
   ['orcamentos', 'Orçamentos não convertidos'],
+
   ['inatividade', 'Encerrados por inatividade'],
+
   ['emAtendimento', 'Em atendimento'],
+
   ['esperandoAtendimento', 'Esperando atendimento'],
+
   ['abertos', 'Sem encerramento'],
+
   ['totalEmAberto', 'Total em aberto'],
-  ['clicks', 'Marketing por dia']
+
+  ['clicks', 'Click to WhatsApp']
+
 ];
 
 
+/* =========================================
+   FORMATAR VALORES
+========================================= */
+
 function numero(valor) {
+
   return valor == null
+
     ? '—'
+
     : Number(valor).toLocaleString('pt-BR');
+
 }
 
 
 function percentual(valor) {
+
   return valor == null
+
     ? '—'
+
     : Number(valor).toLocaleString('pt-BR', {
+
         minimumFractionDigits: 2,
+
         maximumFractionDigits: 2
+
       }) + '%';
+
 }
 
 
 function periodo(item) {
-  return `${formatarDataHistorico(item.dataInicial)} a ${formatarDataHistorico(item.dataFinal)}`;
+
+  return `${formatarDataHistorico(
+    item.dataInicial
+  )} a ${formatarDataHistorico(
+    item.dataFinal
+  )}`;
+
 }
 
 
 function filtros(item) {
+
   return [
+
     `Tag: ${item.filtros?.tag || 'Todas'}`,
+
     `Atendente: ${item.filtros?.atendente || 'Todos'}`,
+
     `Status: ${item.filtros?.status || 'Todos'}`
+
   ].join(' · ');
+
+}
+
+
+function normalizar(valor) {
+
+  return String(valor ?? '')
+
+    .normalize('NFD')
+
+    .replace(/[\u0300-\u036f]/g, '')
+
+    .trim()
+
+    .toLowerCase();
+
 }
 
 
 /* =========================================
-   DETALHAMENTO DA ANÁLISE SALVA
+   FORMATAR DATA E HORÁRIO DO SALVAMENTO
 ========================================= */
 
-function DetalheHistorico({ registro, onVoltar }) {
+function formatarRealizacao(valor) {
+
+  const data = new Date(valor);
+
+  if (!valor || Number.isNaN(data.getTime())) {
+
+    return {
+
+      dia: '—',
+
+      hora: ''
+
+    };
+
+  }
+
+
+  return {
+
+    dia: data.toLocaleDateString('pt-BR', {
+
+      timeZone: 'America/Sao_Paulo'
+
+    }),
+
+    hora: data.toLocaleTimeString('pt-BR', {
+
+      hour: '2-digit',
+
+      minute: '2-digit',
+
+      timeZone: 'America/Sao_Paulo'
+
+    })
+
+  };
+
+}
+
+
+/* =========================================
+   DETALHES DA ANÁLISE
+========================================= */
+
+function DetalheHistorico({
+
+  registro,
+  onVoltar
+
+}) {
 
   const indicadores = registro.indicadores;
+
 
   return (
 
     <div className="historico-detalhe">
+
 
       {/* CABEÇALHO */}
 
@@ -90,39 +206,80 @@ function DetalheHistorico({ registro, onVoltar }) {
 
           <h1>{registro.nome}</h1>
 
-          <p>
-            {periodo(registro)} · Salvo em{' '}
-            {formatarSalvoEm(registro.salvoEm)}
-          </p>
+          <p>{periodo(registro)}</p>
 
         </div>
 
+
         <button
-          className="historico-button"
+
           type="button"
+
+          className="historico-button"
+
           onClick={onVoltar}
+
         >
+
           <ArrowLeft size={16} />
+
           Voltar ao histórico
+
         </button>
 
       </div>
 
 
-      {/* IDENTIFICAÇÃO */}
+      {/* INFORMAÇÕES DA ANÁLISE */}
 
       <section className="historico-card historico-metadados">
 
         <strong>
+
           Critério: {registro.criterioData}
+
         </strong>
+
+
+        <span>
+
+          Realizado por:
+
+          {' '}
+
+          {registro.autorNome || 'Não identificado'}
+
+          {' · '}
+
+          {registro.autorSetor || 'Não informado'}
+
+        </span>
+
+
+        <span>
+
+          Realizada em: {
+
+            formatarSalvoEm(registro.salvoEm)
+
+          }
+
+        </span>
+
 
         <span>{filtros(registro)}</span>
 
+
         <span>
-          Base identificada: {numero(indicadores.atendimentos)}
-          {' protocolos · '}
-          Taxa de conversão calculada sobre essa base.
+
+          Base identificada:
+
+          {' '}
+
+          {numero(indicadores.atendimentos)}
+
+          {' protocolos.'}
+
         </span>
 
       </section>
@@ -135,24 +292,39 @@ function DetalheHistorico({ registro, onVoltar }) {
         {METRICAS.map(([chave, titulo]) => (
 
           <div
+
             className="historico-card historico-metrica"
+
             key={chave}
+
           >
 
             <span>{titulo}</span>
 
+
             <strong
+
               className={
+
                 chave === 'compras' ||
+
                 chave === 'conversao'
+
                   ? 'historico-verde'
+
                   : ''
+
               }
+
             >
 
               {chave === 'conversao'
+
                 ? percentual(indicadores[chave])
-                : numero(indicadores[chave])}
+
+                : numero(indicadores[chave])
+
+              }
 
             </strong>
 
@@ -169,6 +341,7 @@ function DetalheHistorico({ registro, onVoltar }) {
 
         <h2>Conferência dos dados</h2>
 
+
         <dl className="historico-conferencia">
 
           <div>
@@ -178,12 +351,15 @@ function DetalheHistorico({ registro, onVoltar }) {
             </dt>
 
             <dd>
+
               {numero(
                 registro.conferencias?.diferencaMarketing
               )}
+
             </dd>
 
           </div>
+
 
           <div>
 
@@ -192,57 +368,74 @@ function DetalheHistorico({ registro, onVoltar }) {
             </dt>
 
             <dd>
+
               {numero(
                 registro.conferencias?.diferencaAnunciosTag
               )}
+
             </dd>
 
           </div>
 
+
           <div>
 
             <dt>
-              Registros sem data de solicitação válida (arquivo)
+              Registros sem data de solicitação válida
             </dt>
 
             <dd>
+
               {numero(
                 registro.conferencias?.registrosSemData
               )}
+
             </dd>
 
           </div>
 
         </dl>
 
+
         <p className="historico-nota">
-          As diferenças são numéricas; não identificam
+
+          As diferenças são numéricas e não identificam
           individualmente os contatos.
+
         </p>
+
 
         {registro.conferencias?.marketingPeriodoDivergente && (
 
           <p className="historico-nota">
-            Datas divergentes detectadas no relatório diário;
-            total por anúncio indisponível.
+
+            Foram detectadas datas divergentes no
+            relatório diário.
+
           </p>
 
         )}
+
 
         {registro.conferencias?.marketingDiasSemRegistro > 0 && (
 
           <p className="historico-nota">
-            Há dias sem registro válido no relatório diário.
-            O total pode ser parcial.
+
+            Há dias sem registro válido no relatório
+            diário. O total pode ser parcial.
+
           </p>
 
         )}
 
+
         {registro.conferencias?.marketingAnuncioLinhasInvalidas > 0 && (
 
           <p className="historico-nota">
+
             Há linhas inválidas na planilha por anúncio.
             O total pode ser parcial.
+
           </p>
 
         )}
@@ -254,9 +447,13 @@ function DetalheHistorico({ registro, onVoltar }) {
 
       <div className="historico-paineis">
 
+
+        {/* MOTIVOS DE FINALIZAÇÃO */}
+
         <section className="historico-card">
 
           <h2>Motivos e situações dos atendimentos</h2>
+
 
           {registro.motivos.length ? (
 
@@ -267,14 +464,17 @@ function DetalheHistorico({ registro, onVoltar }) {
                 <thead>
 
                   <tr>
+
                     <th>Motivo / situação</th>
 
                     <th className="historico-numero">
                       Quantidade
                     </th>
+
                   </tr>
 
                 </thead>
+
 
                 <tbody>
 
@@ -285,7 +485,9 @@ function DetalheHistorico({ registro, onVoltar }) {
                       <td>{item.motivo}</td>
 
                       <td className="historico-numero">
+
                         {numero(item.quantidade)}
+
                       </td>
 
                     </tr>
@@ -301,7 +503,9 @@ function DetalheHistorico({ registro, onVoltar }) {
           ) : (
 
             <p className="historico-nota">
+
               Nenhum registro para este período.
+
             </p>
 
           )}
@@ -309,9 +513,12 @@ function DetalheHistorico({ registro, onVoltar }) {
         </section>
 
 
+        {/* CONTATOS POR ANÚNCIO */}
+
         <section className="historico-card">
 
           <h2>Contatos por anúncio</h2>
+
 
           {registro.anuncios?.length ? (
 
@@ -333,6 +540,7 @@ function DetalheHistorico({ registro, onVoltar }) {
 
                 </thead>
 
+
                 <tbody>
 
                   {registro.anuncios.map(item => (
@@ -342,7 +550,9 @@ function DetalheHistorico({ registro, onVoltar }) {
                       <td>{item.id}</td>
 
                       <td className="historico-numero">
+
                         {numero(item.contatos)}
+
                       </td>
 
                     </tr>
@@ -358,7 +568,9 @@ function DetalheHistorico({ registro, onVoltar }) {
           ) : (
 
             <p className="historico-nota">
-              Detalhamento indisponível para a seleção salva.
+
+              Detalhamento indisponível para esta análise.
+
             </p>
 
           )}
@@ -374,11 +586,15 @@ function DetalheHistorico({ registro, onVoltar }) {
 
         <h2>Desempenho por atendente</h2>
 
+
         <p className="historico-nota">
-          Considera os mesmos filtros da análise salva.
-          Um cliente pode ter sido atendido por mais
-          de um profissional.
+
+          Considera os filtros utilizados na análise
+          salva. Um cliente pode ter sido atendido por
+          mais de um profissional.
+
         </p>
+
 
         {registro.atendentes.length ? (
 
@@ -389,15 +605,23 @@ function DetalheHistorico({ registro, onVoltar }) {
               <thead>
 
                 <tr>
+
                   <th>Atendente</th>
+
                   <th>Clientes únicos</th>
+
                   <th>Atendimentos</th>
+
                   <th>Finalizados</th>
+
                   <th>Compras</th>
+
                   <th>Conversão</th>
+
                 </tr>
 
               </thead>
+
 
               <tbody>
 
@@ -430,7 +654,9 @@ function DetalheHistorico({ registro, onVoltar }) {
         ) : (
 
           <p className="historico-nota">
+
             Nenhum atendimento registrado.
+
           </p>
 
         )}
@@ -448,120 +674,201 @@ function DetalheHistorico({ registro, onVoltar }) {
    COMPONENTE PRINCIPAL
 ========================================= */
 
-function abrirDialogo(elemento) {
-  if (elemento && !elemento.open) elemento.showModal();
-}
+function Historico({
 
-function EscolherFormato({ registro, fechar }) {
-  const [ocupado, setOcupado] = useState(false);
-  const [erro, setErro] = useState('');
+  usuarioId
 
-  async function baixar(formato) {
-    setOcupado(true);
-    setErro('');
-    try {
-      const { baixarHistorico } = await import('../services/exportarHistorico');
-      await baixarHistorico(registro, formato);
-      fechar();
-    } catch {
-      setErro('Não foi possível gerar o arquivo. Tente novamente.');
-    } finally {
-      setOcupado(false);
-    }
-  }
+}) {
 
-  return (
-    <dialog className="historico-formato historico-card" ref={abrirDialogo}
-      aria-labelledby="titulo-formato" onClose={fechar}>
-      <button type="button" className="historico-fechar" aria-label="Fechar" onClick={fechar}>
-        <X size={20} strokeWidth={3} />
-      </button>
-      <h2 id="titulo-formato">Visualizar em PDF ou Excel?</h2>
-      <strong>{registro.nome}</strong>
-      <p>{periodo(registro)}</p>
-      <p>Escolha o formato para baixar os resultados salvos.</p>
-      <div>
-        <button className="primary-button" disabled={ocupado} onClick={() => baixar('pdf')}>Baixar PDF</button>
-        <button className="primary-button" disabled={ocupado} onClick={() => baixar('xlsx')}>Baixar Excel</button>
-      </div>
-      {ocupado && <p role="status">Preparando arquivo…</p>}
-      {erro && <p role="alert">{erro}</p>}
-    </dialog>
-  );
-}
 
-function Historico() {
+  /* ESTADOS */
 
-  const [historico, setHistorico] = useState([]);
-  const [busca, setBusca] = useState('');
-  const [arquivo, setArquivo] = useState(null);
-  const [selecionadoId, setSelecionadoId] = useState(null);
-  const [erro, setErro] = useState('');
-  const [aviso, setAviso] = useState('');
-  const [carregado, setCarregado] = useState(false);
+  const [historico, setHistorico] =
+    useState([]);
+
+  const [busca, setBusca] =
+    useState('');
+
+  const [selecionadoId, setSelecionadoId] =
+    useState(null);
+
+  const [erro, setErro] =
+    useState('');
+
+  const [aviso, setAviso] =
+    useState('');
+
+  const [carregando, setCarregando] =
+    useState(true);
+
+  const [excluindoId, setExcluindoId] =
+    useState(null);
+
+  const [atualizacao, setAtualizacao] =
+    useState(0);
 
 
   /* =========================================
-     CARREGAR HISTÓRICO
+     CONSULTAR HISTÓRICO NO SUPABASE
   ========================================= */
 
   useEffect(() => {
 
-    function carregar() {
+    let cancelado = false;
+
+
+    async function carregarHistorico() {
+
+      setCarregando(true);
+
+      setErro('');
+
 
       try {
 
-        setHistorico(listarHistorico());
-        setErro('');
-        setCarregado(true);
+        const dados =
+          await listarHistoricoSupabase();
 
-      } catch (e) {
 
-        setErro(e.message);
-        setCarregado(false);
+        if (!cancelado) {
+
+          setHistorico(dados);
+
+        }
+
+
+      } catch (error) {
+
+        if (!cancelado) {
+
+          setHistorico([]);
+
+          setErro(error.message);
+
+        }
+
+
+      } finally {
+
+        if (!cancelado) {
+
+          setCarregando(false);
+
+        }
 
       }
 
     }
 
-    carregar();
 
-    window.addEventListener('storage', carregar);
+    carregarHistorico();
 
-    return () =>
-      window.removeEventListener('storage', carregar);
 
-  }, []);
+    return () => {
+
+      cancelado = true;
+
+    };
+
+  }, [atualizacao, usuarioId]);
+
+
+  /* =========================================
+     ATUALIZAR HISTÓRICO
+  ========================================= */
+
+  function atualizarHistorico() {
+
+    setAviso('');
+
+    setAtualizacao(anterior => anterior + 1);
+
+  }
+
+
+  /* =========================================
+     VERIFICAR PERMISSÃO DE EXCLUSÃO
+  ========================================= */
+
+  function podeExcluir(registro) {
+
+    return Boolean(
+
+      usuarioId &&
+
+      registro.criadoPor &&
+
+      registro.criadoPor === usuarioId
+
+    );
+
+  }
 
 
   /* =========================================
      EXCLUIR ANÁLISE
   ========================================= */
 
-  function excluir(registro) {
+  async function excluir(registro) {
 
     if (
-      !window.confirm(
-        `Excluir a análise salva "${registro.nome}"? Esta ação não poderá ser desfeita.`
-      )
+      excluindoId ||
+      !podeExcluir(registro)
     ) {
+
       return;
+
     }
 
+
+    const confirmar = window.confirm(
+
+      `Deseja excluir a análise "${registro.nome}"? ` +
+
+      'Esta ação não poderá ser desfeita.'
+
+    );
+
+
+    if (!confirmar) return;
+
+
+    setExcluindoId(registro.id);
+
     setErro('');
+
     setAviso('');
+
 
     try {
 
-      setHistorico(
-        excluirAnaliseDoHistorico(registro.id)
+      await excluirAnaliseSupabase(registro.id);
+
+
+      setHistorico(anterior =>
+
+        anterior.filter(
+          item => item.id !== registro.id
+        )
+
       );
 
-      setAviso('Análise excluída do histórico.');
 
-    } catch (e) {
+      setAviso(
 
-      setErro(e.message);
+        'Análise excluída do histórico com sucesso.'
+
+      );
+
+
+    } catch (error) {
+
+      setErro(error.message);
+
+
+    } finally {
+
+      setExcluindoId(null);
 
     }
 
@@ -573,8 +880,11 @@ function Historico() {
   ========================================= */
 
   const selecionado = historico.find(
+
     item => item.id === selecionadoId
+
   );
+
 
   if (selecionado) {
 
@@ -583,8 +893,11 @@ function Historico() {
       <div className="historico">
 
         <DetalheHistorico
+
           registro={selecionado}
+
           onVoltar={() => setSelecionadoId(null)}
+
         />
 
       </div>
@@ -595,33 +908,45 @@ function Historico() {
 
 
   /* =========================================
-     FILTRAR HISTÓRICO
+     PESQUISAR ANÁLISES
   ========================================= */
 
-  const termo = busca
-    .trim()
-    .toLocaleLowerCase('pt-BR');
+  const termo = normalizar(busca);
+
 
   const filtrados = historico.filter(item =>
 
     [
+
       item.nome,
+
       periodo(item),
-      filtros(item)
+
+      filtros(item),
+
+      item.autorNome,
+
+      item.autorSetor,
+
+      formatarSalvoEm(item.salvoEm)
+
     ].some(valor =>
-      valor.toLocaleLowerCase('pt-BR').includes(termo)
+
+      normalizar(valor).includes(termo)
+
     )
 
   );
 
 
   /* =========================================
-     INTERFACE
+     INTERFACE PRINCIPAL
   ========================================= */
 
   return (
 
     <div className="historico">
+
 
       {/* CABEÇALHO */}
 
@@ -632,47 +957,59 @@ function Historico() {
           <h1>Histórico de análises</h1>
 
           <p>
-            Consulte os resultados de marketing
-            salvos anteriormente.
+
+            Consulte as análises de marketing realizadas
+            pelos colaboradores da Campos.
+
           </p>
 
         </div>
 
+
+
       </div>
 
 
-      {arquivo && (
-        <EscolherFormato registro={arquivo} fechar={() => setArquivo(null)} />
-      )}
-
-      {/* AVISOS */}
+      {/* MENSAGENS */}
 
       {erro && (
 
         <p
+
           className="historico-alerta historico-erro"
+
           role="alert"
+
         >
+
           {erro}
+
         </p>
 
       )}
+
 
       {aviso && (
 
         <p
+
           className="historico-alerta historico-sucesso"
+
           role="status"
+
         >
+
           {aviso}
+
         </p>
 
       )}
 
 
-      {/* ANÁLISES SALVAS */}
+      {/* LISTA DE ANÁLISES */}
 
       <section className="historico-card">
+
 
         <div className="historico-lista-header">
 
@@ -682,123 +1019,314 @@ function Historico() {
 
             <p>
 
-              {historico.length}{' '}
+              {historico.length}
+
+              {' '}
 
               {historico.length === 1
+
                 ? 'análise salva'
-                : 'análises salvas'}
+
+                : 'análises salvas'
+
+              }
 
             </p>
 
           </div>
 
-          <label className="historico-busca">
 
-            <Search size={16} />
+          <div className="historico-ferramentas">
 
-            <input
-              type="search"
-              placeholder="Buscar por nome ou período"
-              aria-label="Buscar análise salva"
-              value={busca}
-              onChange={e => setBusca(e.target.value)}
-            />
 
-          </label>
+            {/* PESQUISA */}
+
+            <label className="historico-busca">
+
+              <Search size={16} />
+
+
+              <input
+
+                type="search"
+
+                placeholder="Buscar por nome, período ou responsável"
+
+                aria-label="Buscar análise salva"
+
+                value={busca}
+
+                onChange={e => setBusca(e.target.value)}
+
+              />
+
+            </label>
+
+
+            {/* ATUALIZAR */}
+
+            <button
+
+              type="button"
+
+              className="historico-button"
+
+              disabled={
+                carregando || Boolean(excluindoId)
+              }
+
+              onClick={atualizarHistorico}
+
+            >
+
+              <RefreshCw size={16} />
+
+              Atualizar
+
+            </button>
+
+          </div>
 
         </div>
 
 
-        {/* TABELA */}
+        {/* CARREGAMENTO */}
 
-        {filtrados.length ? (
+        {carregando ? (
+
+          <div className="historico-vazio">
+
+            <LoaderCircle
+
+              size={30}
+
+              className="historico-spinner"
+
+            />
+
+            <strong>Carregando histórico...</strong>
+
+          </div>
+
+        ) : filtrados.length ? (
+
+
+          /* TABELA DE ANÁLISES */
 
           <div className="historico-tabela-scroll">
 
-            <table className="historico-tabela">
+            <table className="historico-tabela historico-tabela-principal">
+
 
               <thead>
 
                 <tr>
+
                   <th>Análise</th>
-                  <th>Período selecionado</th>
+
+                  <th>Período analisado</th>
+
                   <th>Contatos por anúncio</th>
+
                   <th>Compras</th>
+
                   <th>Conversão</th>
-                  <th>Salva em</th>
+
+                  <th>Realizado por</th>
+
+                  <th>Realizada em</th>
+
                   <th>Ações</th>
+
                 </tr>
 
               </thead>
 
+
               <tbody>
 
-                {filtrados.map(item => (
+                {filtrados.map(item => {
 
-                  <tr key={item.id}>
+                  const realizacao =
+                    formatarRealizacao(item.salvoEm);
 
-                    <td>
 
-                      <strong>{item.nome}</strong>
+                  return (
 
-                      <small>{filtros(item)}</small>
+                    <tr key={item.id}>
 
-                    </td>
 
-                    <td>{periodo(item)}</td>
+                      {/* NOME DA ANÁLISE */}
 
-                    <td>
-                      {numero(item.indicadores.contatosPorAnuncio)}
-                    </td>
+                      <td>
 
-                    <td>
-                      {numero(item.indicadores.compras)}
-                    </td>
+                        <strong>{item.nome}</strong>
 
-                    <td>
-                      {percentual(item.indicadores.conversao)}
-                    </td>
+                        <small>{filtros(item)}</small>
 
-                    <td>
-                      {formatarSalvoEm(item.salvoEm)}
-                    </td>
+                      </td>
 
-                    <td>
 
-                      <div className="historico-acoes">
+                      {/* PERÍODO */}
 
-                        <button
-                          type="button"
-                          className="historico-button"
-                          onClick={() =>
-                            setArquivo(item)
-                          }
-                          aria-label={`Visualizar ${item.nome}`}
-                        >
+                      <td>{periodo(item)}</td>
 
-                          <Eye size={16} />
-                          Visualizar
 
-                        </button>
+                      {/* CONTATOS */}
 
-                        <button
-                          type="button"
-                          className="historico-button historico-excluir"
-                          onClick={() => excluir(item)}
-                          aria-label={`Excluir ${item.nome}`}
-                        >
+                      <td>
 
-                          <Trash2 size={16} />
+                        {numero(
+                          item.indicadores.contatosPorAnuncio
+                        )}
 
-                        </button>
+                      </td>
 
-                      </div>
 
-                    </td>
+                      {/* COMPRAS */}
 
-                  </tr>
+                      <td>
 
-                ))}
+                        {numero(item.indicadores.compras)}
+
+                      </td>
+
+
+                      {/* CONVERSÃO */}
+
+                      <td>
+
+                        {percentual(
+                          item.indicadores.conversao
+                        )}
+
+                      </td>
+
+
+                      {/* RESPONSÁVEL */}
+
+                      <td>
+
+                        <div className="historico-autor">
+
+                          <strong>
+
+                            {item.autorNome ||
+                              'Não identificado'}
+
+                          </strong>
+
+
+                          <small>
+
+                            {item.autorSetor ||
+                              'Não informado'}
+
+                          </small>
+
+                        </div>
+
+                      </td>
+
+
+                      {/* DATA E HORÁRIO */}
+
+                      <td>
+
+                        <div className="historico-realizacao">
+
+                          <strong>{realizacao.dia}</strong>
+
+                          <small>{realizacao.hora}</small>
+
+                        </div>
+
+                      </td>
+
+
+                      {/* AÇÕES */}
+
+                      <td>
+
+                        <div className="historico-acoes">
+
+
+                          <button
+
+                            type="button"
+
+                            className="historico-button"
+
+                            onClick={() =>
+
+                              setSelecionadoId(item.id)
+
+                            }
+
+                            aria-label={
+                              `Visualizar ${item.nome}`
+                            }
+
+                          >
+
+                            <Eye size={16} />
+
+                            Visualizar
+
+                          </button>
+
+
+                          {podeExcluir(item) && (
+
+                            <button
+
+                              type="button"
+
+                              className="historico-button historico-excluir"
+
+                              disabled={
+                                Boolean(excluindoId)
+                              }
+
+                              onClick={() => excluir(item)}
+
+                              title="Excluir análise"
+
+                              aria-label={
+                                `Excluir ${item.nome}`
+                              }
+
+                            >
+
+                              {excluindoId === item.id ? (
+
+                                <LoaderCircle
+
+                                  size={16}
+
+                                  className="historico-spinner"
+
+                                />
+
+                              ) : (
+
+                                <Trash2 size={16} />
+
+                              )}
+
+                            </button>
+
+                          )}
+
+                        </div>
+
+                      </td>
+
+                    </tr>
+
+                  );
+
+                })}
 
               </tbody>
 
@@ -806,29 +1334,47 @@ function Historico() {
 
           </div>
 
+
         ) : (
+
+
+          /* HISTÓRICO VAZIO */
 
           <div className="historico-vazio">
 
             <Archive size={36} />
 
+
             <strong>
 
-              {!carregado && erro
+              {erro
+
                 ? 'Histórico indisponível'
+
                 : historico.length
+
                   ? 'Nenhuma análise encontrada'
-                  : 'Nenhuma análise salva'}
+
+                  : 'Nenhuma análise salva'
+
+              }
 
             </strong>
 
+
             <p>
 
-              {!carregado && erro
-                ? 'Confira a mensagem acima.'
+              {erro
+
+                ? 'Verifique a mensagem de erro acima.'
+
                 : historico.length
+
                   ? 'Altere a busca para encontrar uma análise.'
-                  : 'Salve a análise atual para começar o histórico.'}
+
+                  : 'Realize uma nova análise para começar o histórico.'
+
+              }
 
             </p>
 
@@ -839,13 +1385,15 @@ function Historico() {
       </section>
 
 
-      {/* OBSERVAÇÃO */}
+      {/* RODAPÉ */}
 
       <p className="historico-rodape">
 
-        Os resultados são salvos neste navegador.
-        Novas análises incluem protocolos e detalhes dos criativos para o Excel.
-        As planilhas originais e a coluna de telefone não são salvas.
+        Os resultados consolidados são armazenados
+        no banco de dados e compartilhados entre os
+        colaboradores autorizados. As planilhas originais,
+        números de telefone e protocolos individuais não
+        são enviados por este serviço de histórico.
 
       </p>
 
@@ -854,5 +1402,6 @@ function Historico() {
   );
 
 }
+
 
 export default Historico;
